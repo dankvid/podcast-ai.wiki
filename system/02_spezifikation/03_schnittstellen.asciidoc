@@ -1,0 +1,132 @@
+// In dieser Datei wird ein Bild mittels image eingebunden.
+// imagesdir verweist auf den Ordner, in dem die Bilder liegen.
+ifndef::imagesdir[]
+:imagesdir: ../../abbildungen
+endif::[]
+
+[[sec:ui]]
+= User Interface `KI_Podcast_Generator_WebUI`
+
+NOTE: Dieser Abschnitt beschreibt die Benutzungsschnittstelle des Systems.
+Die Darstellung erfolgt über ein **Wireframe (Layout)** und ein **Flowchart (Ablauf)**.
+
+== Wireframe der Benutzeroberfläche
+Die folgende Abbildung zeigt die **Hauptmaske** des KI-Podcast-Generators:
+Eingabeformular, Sprecher- und Rollenwahl, Emotionen, Text/PDF-Upload sowie die Podcast-Liste.
+
+.KI Podcast Generator – Wireframe
+[[fig:wireframe]]
+image::masken.png[width=80%]
+Die Hauptmaske umfasst:
+
+* **Navigation**: Über, Startseite, Login
+* **Infobereich**: Einführungstext zum System
+* **Formular zur Podcast-Erstellung**
+- Eingabe von Dauer, Sprache, Sprecher 1 & Sprecher 2 (optional)
+- Rollenwahl für beide Sprecher (z. B. Moderator, Experte)
+- Texteingabefeld + PDF/Text-Upload
+- Emotionswahl (Neutral, Freudig, Komisch, Gechillt)
+- Button **„ Skript generieren“**
+* **Podcastliste**
+    - Bei angemeldeten Nutzern: Auflistung aller Podcasts
+    - Aktionen: **Play**, **Download**, **Delete**, **Teilen**, **Auf YouTube**, **Auf Spotify**
+
+=== Maskenablauf (Flowchart)
+Die folgende Abbildung zeigt den **Ablauf zwischen den Masken**:
+Hauptmaske, Login, Datei-Upload, Skript-Bearbeitung und Teilen-Dialog.
+
+.Maskenablauf – Flowchart
+[[fig:flowchart]]
+image::balsamiq_Podcast_KI_verlauf.png[width=80%]
+Der Ablauf lässt sich wie folgt beschreiben:
+* **Start**
+- Benutzer beginnt immer in der Hauptmaske *„Podcast-Erstellung & Liste“*.
+- Ohne Login läuft das System im Demo-Modus.
+
+* **Optionaler Login-Dialog**
+- Login erfolgt über E-Mail-Adresse und Magic-Link.
+- Nach erfolgreichem Login Rückkehr zur Hauptmaske.
+
+* **Datei-Upload**
+- Upload-Fenster öffnet sich beim Upload-Icon.
+- Nach Hochladen wird der extrahierte Text ins Formular übernommen.
+
+* **Skript-Generierung**
+- „Skript generieren“ erzeugt ein Roh-Skript.
+- Danach öffnet sich die Maske **„Skript bearbeiten“**.
+- Der Benutzer kann das Skript korrigieren und anschließend „Podcast generieren“.
+
+* **Podcastliste (gleiche Maske)**
+- Aktionen laufen ohne Seitenwechsel:
+**Play**, **Download**, **Delete**, **Upload zu YouTube**, **Upload zu Spotify**.
+
+* **Teilen-Dialog**
+- Beim Klick auf „Teilen“ öffnet sich ein Popup:
+*Anzeigen & Kopieren des Podcast-Links*, Option *öffentlich/privat schalten*, *Abbrechen*.
+
+NOTE:
+* Play, Download, Löschen und Generieren erfolgen **innerhalb derselben Maske**.
+* Login, Upload, Skriptbearbeitung und Teilen öffnen **separate Dialogfenster**.
+
+
+[[sec:api]]
+== Backend-Schnittstelle `PodcastWorkflow`
+
+Da das System als integrierte Gradio-Anwendung realisiert ist, erfolgt die Kommunikation zwischen Frontend und Backend nicht über eine öffentliche REST-API, sondern über direkte Aufrufe der Service-Methoden in Python. Der `PodcastWorkflow` fungiert hierbei als zentrale Schnittstelle (Facade).
+
+=== Zentrale Methoden des Workflows
+
+Der `PodcastWorkflow` (in `services/workflow.py`) stellt folgende Kernfunktionen bereit, die von der UI genutzt werden:
+
+[cols="1,2"]
+|===
+| Methode | Beschreibung
+
+| `generate_script_step(...)`
+| Erzeugt ein Podcast-Skript basierend auf Thema, Dauer, Sprache und Stimmenwahl mittels LLM.
+
+| `generate_audio_obj_step(...)`
+| Wandelt ein (ggf. bearbeitetes) Skript in ein Audio-Objekt (pydub AudioSegment) um.
+
+| `save_podcast_db(...)`
+| Persistiert die Metadaten eines generierten Podcasts in der MariaDB und speichert die Audiodatei im Dateisystem.
+
+| `get_podcasts_data(user_id)`
+| Ruft eine Liste aller verfügbaren Podcasts für einen spezifischen Benutzer ab (für die UI-Tabelle).
+
+| `delete_podcast(id, user_id)`
+| Entfernt einen Podcast aus der Datenbank und löscht die zugehörige MP3-Datei.
+|===
+
+=== Datenformate & Authentifizierung
+* **Interne Kommunikation:** Datenaustausch erfolgt über Python-Objekte, Dictionaries und Strings.
+* **Dateien:** PDFs und Texte werden von Gradio entgegengenommen und als temporäre Pfade oder Strings an den Workflow übergeben. Audiodaten werden als `.mp3` im Ordner `/Output` gespeichert.
+* **Authentifizierung:** Erfolgt über eine Token-basierte Prüfung im `LoginService`, wobei die `user_id` in der Session der Gradio-UI gehalten wird.
+
+---
+
+=== Beispielhafter Workflow-Aufruf (Python)
+
+[source,python]
+----
+# Beispiel: Skript generieren
+workflow = PodcastWorkflow()
+script = workflow.generate_script_step(
+    thema="KI in der Medizin",
+    dauer=5,
+    sprache="de",
+    hauptstimme="Max"
+)
+
+# Beispiel: Audio generieren und speichern
+audio_path = workflow.generate_audio_step(
+    script_text=script,
+    thema="KI in der Medizin",
+    dauer=5,
+    sprache="de",
+    hauptstimme="Max",
+    zweitstimme="Keine"
+)
+----
+
+

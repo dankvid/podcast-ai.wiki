@@ -1,0 +1,106 @@
+[[sec:laufzeitsicht]]
+= [[sec:laufzeitsicht]] Laufzeitsicht
+
+[[sec:generatePodcast]]
+== [[sec:generatePodcast]] Podcast generieren
+
+[plantuml]
+[[fig:generatePodcast]]
+.Sequenz zur Generierung eines Podcasts
+----
+-> Browser
+
+box KI_Podcast_Generator
+    participant "WebUI (Gradio)" as UI
+    participant Workflow
+    participant "KI Services (LLM/TTS)" as KI
+    participant Datenbank
+end box
+
+Browser -> UI: Eingabe Thema / Text / PDF
+UI -> Workflow: generate_script(thema, ...)
+Workflow -> KI: Skript generieren (LLM)
+KI --> Workflow: Podcast-Skript
+Workflow --> UI: Skript anzeigen
+
+Browser -> UI: Skript bestätigen & Parameter wählen
+UI -> Workflow: run_pipeline / generate_audio(...)
+Workflow -> KI: Audio generieren (TTS)
+KI --> Workflow: Audiodatei (MP3)
+Workflow -> Datenbank: Metadaten speichern
+Datenbank --> Workflow: OK
+Workflow --> UI: Podcast-Pfad zurückgeben
+UI --> Browser: Podcast in UI anzeigen / abspielen
+
+<-- Browser
+----
+
+In der Abbildung ist der Ablauf zur Generierung eines Podcasts dargestellt.
+Der Benutzer gibt über die Weboberfläche (Gradio UI) ein Thema oder Dokumente ein.
+Das Framework leitet diese Eingaben direkt an den `Workflow`-Service weiter.
+
+Der Workflow ruft den LLM-Service auf, um ein Skript zu erzeugen.
+Das Ergebnis wird in der UI zur Bearbeitung angezeigt.
+Nach der Bestätigung wird die Audio-Synthese (TTS) gestartet.
+Das finale Audio wird auf dem Server gespeichert, die Metadaten in der MariaDB persistiert und das Ergebnis dem Nutzer in der UI (Audio-Player) zur Verfügung gestellt.
+
+[[sec:sharePodcast]]
+== [[sec:sharePodcast]] Podcast teilen
+
+[plantuml]
+[[fig:sharePodcast]]
+.Sequenz zum Teilen eines Podcasts
+----
+-> Browser
+
+box KI_Podcast_Generator
+    participant "WebUI (Gradio)" as UI
+    participant Workflow
+    participant Datenbank
+end box
+
+Browser -> UI: Button "Teilen" klicken
+UI -> Workflow: update_podcast_visibility(id, public=True)
+Workflow -> Datenbank: isPublic = True setzen
+Datenbank --> Workflow: OK
+Workflow --> UI: Öffentlicher Link generieren
+UI --> Browser: Link anzeigen
+
+<-- Browser
+----
+
+Der Benutzer klickt in der Podcast-Liste auf den Button „Teilen“.
+Die UI ruft die entsprechende Methode im Workflow auf, um den Status in der Datenbank zu aktualisieren.
+Das System generiert daraufhin einen Link, über den der Podcast öffentlich erreichbar ist.
+
+[[sec:downloadPodcast]]
+== [[sec:downloadPodcast]] Podcast herunterladen
+
+[plantuml]
+[[fig:downloadPodcast]]
+.Sequenz zum Herunterladen eines Podcasts
+----
+-> Browser
+
+box KI_Podcast_Generator
+    participant "WebUI (Gradio)" as UI
+    participant Workflow
+end box
+
+Browser -> UI: Button "Download" klicken
+UI -> Workflow: get_audio_file(id)
+Workflow --> UI: Dateipfad / File-Objekt
+UI --> Browser: Download startet via Gradio-Komponente
+
+<-- Browser
+----
+
+Herunterladen:
+Der Benutzer klickt auf „Download“.
+Gradio nutzt die interne Dateihandhabung, um die auf dem Server liegende MP3-Datei (dessen Pfad vom Workflow geliefert wird) an den Browser zu senden.
+
+Löschen:
+Der Benutzer klickt auf „Löschen“.
+Die UI ruft `delete_podcast(id)` auf.
+Der Workflow entfernt den Datenbankeintrag und löscht die physische Audiodatei vom Speichermedium.
+Die Liste in der UI wird danach automatisch aktualisiert.

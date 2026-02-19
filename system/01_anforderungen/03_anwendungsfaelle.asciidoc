@@ -1,0 +1,120 @@
+[[sec:anwendungsfaelle]]
+= [[sec:anwendungsfaelle]] Anwendungsfälle
+
+
+[plantuml]
+.UML-Anwendungsfalldiagramm für KI Podcast Generator
+----
+left to right direction
+
+actor "User"
+rectangle "KI Podcast Generator" {
+
+    usecase "/LF02/ Audio abspielen" as LF02
+    usecase "/LF03/ Sprache auswählen" as LF03
+    usecase "/LF04/ Podcast herunterladen" as LF04
+    usecase "/LF06/ Dauer einstellen" as LF06
+    usecase "/LF01/ Podcast generieren" as LF01
+    usecase "/LF07/ Informationsseiten anzeigen" as LF07
+    usecase "/LF05/ Registrierung per E-Mail" as LF05
+    usecase "/LF08/ Thema eingeben" as LF08
+    usecase "/LF09/ Datei hochladen (Text/PDF)" as LF09
+    usecase "/LF10/ SprecherInnen und Rolle wählen" as LF10
+    usecase "/LF11/ Podcast löschen" as LF11
+}
+
+User -- (LF01)
+User -- (LF05)
+User -- (LF07)
+
+(LF01) ..> (LF08) : <<include>>
+(LF01) ..> (LF09) : <<include>>
+(LF01) ..> (LF03) : <<include>>
+(LF01) ..> (LF10) : <<include>>
+(LF01) ..> (LF06) : <<include>>
+
+
+(LF02) ..> (LF01) : <<extend>>
+(LF04) ..> (LF01) : <<extend>>
+(LF11) ..> (LF01) : <<extend>>
+
+@enduml
+----
+
+[[sec:LF01]]
+== [[sec:LF01]] /LF01/ Podcast generieren
+[horizontal]
+Priorität:: Muss
+Akteur:: User
+Beschreibung:: Der Nutzer kann ein Thema, einen Text oder ein PDF als Eingabe bereitstellen. Das System erstellt automatisch eine Podcast-Folge. Wenn zwei Personen im Text vorkommen, werden beide Stimmen berücksichtigt.
+
+[[sec:LF02]]
+== [[sec:LF02]] /LF02/ Audio abspielen
+[horizontal]
+Priorität:: Soll
+Akteur:: User
+Beschreibung:: Der Nutzer kann die generierte Podcast-Folge direkt im Browser abspielen.
+
+[[sec:LF03]]
+== [[sec:LF03]] /LF03/ Sprache auswählen
+[horizontal]
+Priorität:: Muss
+Akteur:: User
+Beschreibung:: Der Nutzer wählt die Sprache (Deutsch oder Englisch) für die Podcast-Folge aus.
+
+[[sec:LF04]]
+== [[sec:LF04]] /LF04/ Podcast herunterladen
+[horizontal]
+Priorität:: Soll
+Akteur:: User
+Beschreibung:: Der Nutzer kann die generierte Podcast-Folge als Audio-Datei herunterladen.
+
+[[sec:LF05]]
+== [[sec:LF05]] /LF05/ Registrierung per E-Mail
+[horizontal]
+Priorität:: Soll
+Akteur:: User
+Beschreibung:: Der Nutzer kann sich per E-Mail registrieren. Die Authentifizierung erfolgt über einen Magic-Link. Es werden keine personenbezogenen Daten dauerhaft gespeichert.
+
+
+[[sec:LF06]]
+== [[sec:LF06]] /LF06/ Dauer einstellen
+[horizontal]
+Priorität:: Muss
+Akteur:: User
+Beschreibung:: Der Nutzer legt die gewünschte Dauer der Podcast-Folge fest (z. B. 5 oder 10 Minuten).
+
+[[sec:LF07]]
+== [[sec:LF07]] /LF07/ Informationsseiten anzeigen
+[horizontal]
+Priorität:: Kann
+Akteur:: User
+Beschreibung:: Der Nutzer kann Informationsseiten wie „Startseite“, „Über“ und „Kontakt“ über die Weboberfläche öffnen.
+
+[[sec:LF10]]
+== [[sec:LF10]] /LF10/ SprecherInnen und Emotionen wählen
+[horizontal]
+Priorität:: Soll
+Akteur:: User
+Beschreibung:: Der Nutzer kann verschiedene SprecherInnen auswählen und passende Emotionen (z. B. neutral, freudig, ernst) festlegen.
+
+[[sec:LF11]]
+== [[sec:LF11]] /LF11/ Podcast löschen
+[horizontal]
+Priorität:: Soll
+Akteur:: User
+Beschreibung:: Der Nutzer kann seine generierten Podcasts von der Plattform löschen. Es werden dabei auch die zugehörigen Audiodateien entfernt.
+
+[[sec:LF09]]
+== [[sec:LF09]] /LF09/ Datei hochladen (PDF/Text)
+[horizontal]
+Priorität:: Soll
+Akteur:: User
+Beschreibung:: Der Nutzer kann Text- oder PDF-Dateien als zusätzliche Quelle hochladen. Diese werden vom System analysiert und zur Skripterstellung verwendet.
+
+[[sec:LF08]]
+== [[sec:LF08]] /LF08/ Thema eingeben
+[horizontal]
+Priorität:: Muss
+Akteur:: User
+Beschreibung:: Der Nutzer gibt ein Thema als Text ein, das als Grundlage für die Podcast-Erstellung dient.

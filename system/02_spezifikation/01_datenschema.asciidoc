@@ -1,0 +1,115 @@
+[[sec:datenschema]]
+== Datenschema
+
+[[fig:datenschema]]
+.Datenschema: Logische Datenystruktur (Aktualisiert)
+[plantuml, target="datenschema_logisch", format="png"]
+----
+@startuml
+skinparam linetype ortho
+' ===========================
+' 1. Benutzer (LD01)
+' ===========================
+class Benutzer {
+  <<PK>> userId: Integer
+  smailAdresse: String
+  token: String
+  status: String
+  registrierungsdatum: Date
+  token_timestamp: DateTime
+}
+' ===========================
+' 2. Textbeitrag (LD02)
+' ===========================
+class Textbeitrag {
+  <<PK>> textId: Integer
+  <<FK>> userId: Integer
+  userPrompt: String?
+  erzeugtesSkript: String
+  titel: String
+  erstelldatum: Date
+  sprache: String
+  loeschzeitpunkt: Date
+}
+' ===========================
+' 3. Quelldatei (LD03)
+' ===========================
+class Quelldatei {
+  <<PK>> dateiId: Integer
+  <<FK>> textId: Integer
+  <<FK>> userId: Integer
+  mimeType: String
+  dateigroesse: Integer
+  dateiname: String
+  dateipfad: String
+  loeschzeitpunkt: Date
+}
+' ===========================
+' 4. Konvertierungsauftrag (LD06)
+' ===========================
+class Konvertierungsauftrag {
+  <<PK>> auftragId: Integer
+  <<FK>> textId: Integer
+  hauptstimmeName: String
+  zweitstimmeName: String
+  hauptstimmeRolle: String
+  zweitstimmeRolle: String
+  gewuenschteDauer: Integer
+  status: Enum
+}
+' ===========================
+' 5. PodcastStimme (LD07 - Hardcoded)
+' ===========================
+class PodcastStimme << (H,orchid) Hardcoded >> {
+    stimmeId: Integer
+    ui_slot: Integer
+    name : String
+    ttsVoice_de: String
+    ttsVoice_en: String
+    geschlecht: String
+}
+' ===========================
+' 6. Podcast (LD08)
+' ===========================
+class Podcast {
+  <<PK>> podcastId: Integer
+  <<FK>> auftragId: Integer
+  titel: String
+  realdauer: Integer
+  dateipfadAudio: String
+  erstelldatum: Date
+  isPublic: Boolean
+  loeschzeitpunkt: Date
+}
+' ===========================
+' Beziehungen
+' ===========================
+Benutzer "1" -- "0..*" Textbeitrag : erstellt >
+Benutzer "1" -- "0..*" Quelldatei : lädt hoch >
+Textbeitrag "1" -- "0..*" Quelldatei : nutzt als Quelle >
+Textbeitrag "1" -- "0..*" Konvertierungsauftrag : wird konvertiert durch >
+Konvertierungsauftrag "1" -- "0..1" Podcast : erzeugt >
+@enduml
+----
+
+=== Erläuterungen zu den Klassen und Beziehungen
+
+Das Klassendiagramm wurde an die aktuelle Implementierung in Python angepasst. Insbesondere wurden separate Tabellen für KI-Modelle entfernt, da diese direkt über die Service-Konfiguration (LLMService/TTSService) gesteuert werden.
+
+* *`Benutzer /LD01/`*: +
+Enthält grundlegende Registrierungsdaten. Die `userId` dient als Primärschlüssel.
+
+* *`Textbeitrag /LD02/`*: +
+Speichert das generierte _Skript_. Die Verknüpfung zu einem spezifischen LLM-Modell erfolgt im aktuellen Stand nicht mehr über die Datenbank, sondern wird implizit durch den Generierungszeitpunkt und die Systemkonfiguration bestimmt.
+
+* *`Quelldatei /LD03/`*: +
+Verwaltet Metadaten hochgeladener Dateien (z. B. PDFs), die als Kontext für die Generierung dienen.
+
+* *`Konvertierungsauftrag /LD06/`*: +
+Dieser wurde dahingehend vereinfacht, dass die gewählten Stimmen (`hauptstimmeName`, `zweitstimmeName`) nun direkt als Text-Referenzen gespeichert werden. Dies erhöht die Flexibilität gegenüber Änderungen im Stimmen-Katalog. Die Rollenbesetzung (z. B. "Moderator") wird ebenfalls hier persistiert.
+
+* *`PodcastStimme /LD07/`*: +
+Diese Entität ist im aktuellen Code **nicht mehr als Datenbank-Tabelle** realisiert, sondern als eine Liste von Objekten im Python-Code ("Hardcoded"). Sie dient als Referenzkatalog für die verfügbaren Sprecher in der UI.
+
+* *`Podcast /LD08/`*: +
+Das finale Audio-Produkt mit Verweis auf den Speicherort (`dateipfadAudio`). Über `isPublic` kann eine Freigabe für andere Nutzer gesteuert werden.

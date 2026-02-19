@@ -1,0 +1,78 @@
+[[sec:qualitaetsanforderungen]]
+= [[sec:qualitaetsanforderungen]] Qualitätsanforderungen
+
+[[sec:qa-f-10]]
+== [[sec:qa-f-10]] /QA-F-10/ Inhaltliche Qualität
+[horizontal]
+Kategorie:: Funktionalität
+Beschreibung:: Das generierte Podcast-Skript muss grammatisch korrekt und inhaltlich kohärent sein.
+
+[[sec:qa-f-20]]
+== [[sec:qa-f-20]] /QA-F-20/ Dauergenauigkeit
+[horizontal]
+Kategorie:: Funktionalität
+Beschreibung:: Die vom Nutzer festgelegte Podcast-Dauer muss mit einer maximalen Abweichung von *±10 %* in der Audioausgabe eingehalten werden.
+
+[[sec:QA-E-10]]
+== [[sec:QA-E-10]] /QA-E-10/ Generierungslatenz
+[horizontal]
+Kategorie:: Effizienz
+Beschreibung:: Die Gesamtzeit von der Eingabe bis zum Beginn der Audio-Wiedergabe darf bei einem 5-minütigen Podcast *maximal 30 Sekunden* betragen.
+
+[[sec:QA-E-20]]
+== [[sec:QA-E-20]] /QA-E-20/ Stabilität unter Last
+[horizontal]
+Kategorie:: Effizienz
+Beschreibung:: Bei der gleichzeitigen Verarbeitung von *5 Generierungsanfragen* muss das System *stabil* laufen und darf keine Abstürze aufweisen (Fehlerrate <5% im Stresstest).
+
+[[sec:zielkonflikt]]
+== [[sec:zielkonflikt]] /Zielkonflikt (E vs. F)/
+[horizontal]
+Kategorie:: Zielkonflikt (Effizienz / Funktionalität)
+Beschreibung:: Eine kurze Latenz (QA-E-10) kann der inhaltlichen Qualität (QA-F-10) widerstreiten, da rechenintensive KI-Modelle oft präzisere, aber langsamere Ergebnisse liefern.
+
+[[sec:qa-b-10]]
+== [[sec:qa-b-10]] /QA-B-10/ Konfigurationsaufwand
+[horizontal]
+Kategorie:: Benutzbarkeit
+Beschreibung:: Alle Individualisierungsparameter (Sprache, Dauer, Stimmen/Rollen) müssen in maximal *4 Interaktionsschritten* nach der Themenfestlegung abschließbar sein.
+[[sec:qa-z-10]]
+== [[sec:qa-z-10]] /QA-Z-10/ Verfügbarkeit
+[horizontal]
+Kategorie:: Zuverlässigkeit
+Beschreibung:: Die Web-Applikation muss eine Verfügbarkeit von *99,0 %* im Jahresmittel aufweisen.
+
+[[sec:qa-w-10]]
+== [[sec:qa-w-10]] /QA-W-10/ Austauschbarkeit der Komponenten
+[horizontal]
+Kategorie:: Änderbarkeit/Wartbarkeit
+Beschreibung:: Die Architektur muss die vollständige Austauschbarkeit der _KI-Modelle_ und der _TTS-Software_ ermöglichen. Dieser Austausch darf maximal *8 Stunden* Entwicklungsaufwand erfordern.
+
+[[sec:zielkonflikt1]]
+== [[sec:zielkonflikt1]] /Zielkonflikt (W vs. E)/
+[horizontal]
+Kategorie:: Zielkonflikt (Änderbarkeit / Effizienz)
+Beschreibung:: Die Anforderung an leichte Austauschbarkeit (QA-W-10) erfordert eine modulare Struktur (lose Kopplung), was die Laufzeiteffizienz (QA-E-10) geringfügig beeinträchtigen kann.
+
+[[sec:qa-p-10]]
+== [[sec:qa-p-10]] /QA-P-10/ Umgebungskompatibilität
+[horizontal]
+Kategorie:: Übertragbarkeit
+Beschreibung:: Das System muss auf einer *standardisierten Server-Infrastruktur* lauffähig und leicht deploybar sein, ohne spezielle proprietäre Abhängigkeiten.
+
+[[sec:qa-s-10]]
+== [[sec:qa-s-10]] /QA-S-10/ Datenzugriffstrennung
+[horizontal]
+Kategorie:: Sicherheit
+Beschreibung:: Das System muss sicherstellen, dass *kein Nutzer* auf hochgeladene Quelldaten oder generierte Podcast-Daten *anderer Nutzer* zugreifen kann, es sei denn, diese wurden vom Urheber explizit freigegeben (Public-Flag).
+[[sec:qa-s-20]]
+== [[sec:qa-s-20]] /QA-S-20/ Übertragungsverschlüsselung
+[horizontal]
+Kategorie:: Sicherheit
+Beschreibung:: Die gesamte Kommunikation zwischen Client und Server, insbesondere der Login, muss mittels *HTTPS* verschlüsselt erfolgen.
+
+[[sec:qa-s-30]]
+== [[sec:qa-s-30]] /QA-S-30/ Datenlöschung
+[horizontal]
+Kategorie:: Sicherheit
+Beschreibung:: Hochgeladene Quelldateien müssen nach Ablauf der definierten Gültigkeitsdauer (standardmäßig beim *User-Logout*) unwiderruflich gelöscht werden.

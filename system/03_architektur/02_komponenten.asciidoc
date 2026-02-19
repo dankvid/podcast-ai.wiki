@@ -1,0 +1,84 @@
+[[sec:komponenten]]
+= [[sec:komponenten]] Komponenten
+
+[plantuml]
+[[fig:komponenten]]
+.Komponenten (Aktualisiert)
+----
+left to right direction
+
+frame presentation_logic {
+    component WebUI <<UI / Server>>
+    
+    interface IWorkflow
+    component Workflow <<Service>>
+    Workflow -up- IWorkflow
+
+    WebUI .down.> IWorkflow : uses
+}
+
+frame services {
+    component LLMService <<Service>>
+    interface ILLMService
+    LLMService -up- ILLMService
+
+    component TTSService <<Service>>
+    interface ITTSService
+    TTSService -up- ITTSService
+
+    Workflow .right.> ILLMService: uses
+    Workflow .right.> ITTSService: uses
+}
+
+frame dataaccess {
+    component Repositories <<DataAccess>>
+    interface IRepository
+    Repositories -up- IRepository
+
+    database MariaDB
+    Repositories ..> MariaDB : reads/writes
+}
+
+Workflow .down.> IRepository: uses
+----
+
+== Komponente `WebUI` (Gradio)
+Verantwortlichkeit::
+Die Komponente `WebUI` übernimmt in der aktuellen Architektur eine Doppelrolle: Sie stellt die grafische Benutzeroberfläche bereit und agiert gleichzeitig als Webserver. Durch die Nutzung von **Gradio** werden Benutzereingaben (Themen, Dokumente, Parameter) direkt an die Geschäftslogik (`Workflow`) weitergeleitet, ohne dass eine separate REST-API (wie ursprünglich mit Flask geplant) notwendig ist.
+Schnittstelle::
+Direkter Aufruf der `IWorkflow`-Methoden aus den Gradio-Event-Handlern.
+Realisierung::
+Python-Skript (`main.py` und `frontend/ui.py`), das Gradio-Komponenten definiert und den Server startet.
+
+== Komponente `Workflow`
+Verantwortlichkeit::
+Die `Workflow`-Komponente orchestriert den gesamten Prozess:
+1.  Aufruf des `LLMService` zur Skripterstellung basierend auf Nutzerinput.
+2.  Aufruf des `TTSService` zur Generierung der Audiodaten.
+3.  Persistierung von Metadaten und Ergebnissen über die `Repositories`.
+Schnittstelle `IWorkflow`::
+Interne Python-Schnittstelle, die die Hauptfunktionen für die UI bereitstellt.
+Realisierung::
+Implementiert in `services/workflow.py`.
+
+== Komponente `LLMService` & `TTSService`
+Verantwortlichkeit::
+Diese Komponenten kapseln die KI-basierten Dienste:
+* `LLMService`: Nutzt ein Large Language Model (z. B. Google Gemini, OpenAI GPT), um aus den Eingabedaten ein natürliches Dialogskript zu generieren.
+* `TTSService`: Wandelt das generierte Textskript mittels Text-to-Speech-Technologie (z. B. Google TTS, OpenAI Audio) in Audiodateien um und mischt diese ggf. mit Hintergrundmusik.
+Realisierung::
+Diese Dienste sind als modulare Python-Klassen implementiert, die über Adapter-Muster austauschbar sind, um verschiedene Provider (Google, OpenAI, lokale Modelle) unterstützen zu können.
+
+== Komponente `Repositories`
+Verantwortlichkeit::
+Die `Repositories` abstrahieren den Zugriff auf die Datenbank. Sie stellen Methoden bereit, um Domain-Objekte (User, Jobs, Podcasts) zu speichern, zu laden, zu aktualisieren und zu löschen, ohne dass die Geschäftslogik SQL-Details kennen muss.
+Schnittstelle `IRepository`::
+Definiert typsichere Methoden für den Datenzugriff.
+Realisierung::
+Verwendung von **SQLAlchemy** als Object Relational Mapper (ORM), um Python-Objekte auf relationale Tabellen abzubilden.
+
+== Komponente `MariaDB`
+Verantwortlichkeit::
+Persistente Speicherung aller Anwendungsdaten, einschließlich Benutzerkonten, Auftragsstatus, generierten Skripten und Referenzen zu Audio-Dateien.
+Realisierung::
+Einsatz einer **MariaDB** (oder MySQL) Datenbank, idealerweise betrieben als Docker-Container für einfache Bereitstellung und Skalierbarkeit.
