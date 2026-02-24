@@ -1,0 +1,73 @@
+[[sec:uebersicht]]
+= [[sec:uebersicht]] Übersicht
+
+[[sec:einsatzzweck]]
+== [[sec:einsatzzweck]] Einsatzzweck
+
+
+Der KI Podcast Generator ist ein System zur automatisierten Erzeugung von Audioinhalten zur individuellen Wissensvermittlung. Es richtet sich an Nutzer, die Zeiten (z. B. beim Pendeln oder Sport) effizient zur Weiterbildung nutzen möchten, aber keine passenden Podcasts zu ihren spezifischen Interessensgebieten finden oder selbst den Aufwand der Erstellung scheuen.
+
+Das System ermöglicht die Erstellung von Podcast-Episoden basierend auf einer einfachen Themeneingabe oder durch das Hochladen von Quellmaterial (z.B. Text, PDF). Es unterstützt die Individualisierung der Inhalte durch Parameter wie gewünschte Dauer, Sprache oder Zielgruppe. Der primäre Zweck ist die Unterstützung von Bildung, persönlicher Weiterbildung und der schnellen Erstellung von Audio-Content.
+[[sec:technik]]
+== [[sec:technik]] Technik
+
+Das Projekt wird als reine Web-App umgesetzt, bestehend aus einer
+browserseitigen Benutzeroberfläche und einem serverseitigen Backend, welches über eine Web-API kommuniziert. Es handelt sich
+hierbei um eine komplette Neuentwicklung ohne Erweiterung eines
+bestehenden Systems.
+
+Nachfolgend sind die wesentlichen technischen Komponenten und Technologien des Systems näher aufgeführt. Da sich einige Details
+erst im weiteren Verlauf der Entwicklung konkretisieren werden,
+ist dieser Abschnitt noch nicht als endgültig zu betrachten und
+wird im Verlauf des Projekts bei Bedarf angepasst.
+
+Systemart::
+Der Fokus liegt auf einer browserbasierten Interaktion mit dem KI Podcast Generator, also eine Web-App mit Web-UI und Web-API.
+
+Neuentwicklung oder Erweiterung::
+Komplette Neuentwicklung eines eigenständigen Systems.
+
+Browser-Frameworks / Frontend-Technologien::
+Als primäres Frontend-Framework setzen wir auf Gradio, da es 
+eine schnelle Erstellung interaktiver Web-Interfaces für
+KI-Anwendungen ermöglicht. Gradio ist für unser System eine
+besonders komfortable Wahl, da es direkt aus Python-Code eine
+responsive Web-UI generiert.
+
+Smartphone-Frameworks / Plattformen::
+Die Anwendung wird ausschließlich für Desktop- und mobile
+Browser entwickelt. Eine native Smartphone-App ist nicht vorgesehen.
+
+Server-Frameworks / Programmiersprachen::
+Die Anwendung wird hauptsächlich in Python entwickelt. Für das Backend setzen wir auf Flask, da es ein leichtgewichtiges und flexibles Web-Framework ist, welches sich gut mit KI-Bibliotheken verwenden lässt. Flask dient hier sowohl der Bereitstellung
+der Web-API als auch der Verwaltung der Podcast-Generierungslogik. Als Reverse Proxy verwenden wir Nginx, und als WSGI-Webserver kommt Gunicorn zum Einsatz.
+
+Wesentliche Software-Architekturmuster::
+Die Anwendung folgt einem modularen, schichtenbasierten Ansatz
+mit einer Trennung zwischen folgenden Schichten:
+* Präsentationsschicht (Frontend mit Gradio)
+* Anwendungsschicht (Backend mit Flask)
+* Datenzugriffsschicht (MariaDB als Datenbank)
+* KI-Komponenten und TTS-Systeme (externe Bibliotheken und APIs)
+
+Wesentliche System-Architekturmuster::
+Aktuell ist eine monolithische Architektur vorgesehen, da
+das Projekt einen relativ überschaubaren Umfang hat. Sollte
+sich jedoch im weiteren Verlauf herausstellen, dass einzelne 
+Komponenten stark entkoppelt werden sollten, ist ein Übergang
+zu einer Microservices-Architektur denkbar.
+
+Persistenz::
+Zur persistenten Speicherung von Benutzerdaten, Podcast-Metadaten und ggf. generierten Skript, die vom Nutzer explizit freigegeben wurden, wird eine relationale MariaDB-Datenbank eingesetzt. Wir setzen hier auf MariaDB, da es
+sehr verbreitet und ausgezeichnet in das Python-Ökosystem integriert ist.
+
+Virtualisierung::
+Die gesamte Anwendung wird mit Docker containerisiert.
+Die Orchestrierung der einzelnen Container erfolgt über Docker Compose, wodurch eine reproduzierbare Umgebung entsteht, die sich problemlos auf verschiedenen Systemen bereitstellen lässt.
+Für eine klare Trennung der Komponenten werden separate Container für die KI-Komponente und die Text-to-Speech (TTS)-Funktion eingesetzt.
+
+Build-Infrastruktur::
+Aktuell ist keine CI/CD-Pipeline vorgesehen. Der Fokus liegt auf der Entwicklung und dem Testen der Anwendung in lokalen und containerisierten Umgebungen. Sollte sich im Verlauf des Projekts eine automatisierte Build- oder Testumgebung als sinnvoll erweisen, wird dies entsprechend ergänzt.
+
+Ziel-Infrastruktur::
+Die Anwendung wird primär für die lokale Ausführung, als auch Server mit Reverse Proxy entwickelt. Ein späterer Betrieb auf einer Cloud-Plattform ist allerdings möglich und wird bei Bedarf evaluiert.

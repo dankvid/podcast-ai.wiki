@@ -1,0 +1,77 @@
+[[sec:administration]]
+= [[sec:administration]] Administration
+
+== 1. Deployment & Updates
+
+=== Deployment Workflow
+Aktuell erfolgt das Deployment manuell über ein lokales Skript, da die CI/CD-Pipeline aufgrund von Infrastruktur-Einschränkungen (Registry) pausiert ist.
+
+**Schritte für ein Update:**
+
+1. Repository lokal auf den neuesten Stand bringen:
++
+[source,bash]
+----
+git pull
+----
+
+2. Sicherstellen, dass der SSH-Key geladen ist (für Zugriff auf den VPS):
++
+[source,bash]
+----
+eval $(ssh-agent)
+ssh-add ~/.ssh/id_rsa_dein_key
+----
+
+3. Deployment-Skript ausführen:
++
+[source,bash]
+----
+./deploy.sh
+----
+Das Skript synchronisiert die geänderten Dateien via `rsync` auf den Server und startet dort den Docker-Build neu.
+
+== 2. Konfiguration
+
+Die Konfiguration der Anwendung erfolgt über Umgebungsvariablen in der Datei `.env` im Root-Verzeichnis der Applikation auf dem Server.
+
+|===
+| Variable | Beschreibung | Beispiel
+
+| `DB_HOST`
+| IP-Adresse oder Hostname des MariaDB Servers
+| `172.18.0.1`
+
+| `DB_USER`
+| Datenbank-Benutzer
+| `podcast_user`
+
+| `DB_PASSWORD`
+| Datenbank-Passwort
+| `s3cr3t`
+
+| `GEMINI_API_KEY`
+| API-Key für Google Gemini (LLM)
+| `AIzaSy...`
+
+| `GOOGLE_APPLICATION_CREDENTIALS`
+| Pfad zur JSON-Keyfile für Google TTS (im Container)
+| `/app/google.json`
+|===
+
+== 3. Logging & Monitoring
+
+Da die Anwendung in einem Docker Container läuft, erfolgt das Logging über den Docker-Daemon.
+
+=== Applikations-Logs einsehen
+Um die Live-Logs des Python-Backends zu sehen:
+
+[source,bash]
+----
+docker logs -f podcast-generator
+----
+
+=== Webserver Logs (Nginx)
+Die Access- und Error-Logs des Reverse Proxies liegen unter:
+* `/var/log/nginx/access.log`
+* `/var/log/nginx/error.log`

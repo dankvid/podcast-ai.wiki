@@ -1,0 +1,234 @@
+[[sec:testprotokoll]]
+= [[sec:testprotokoll]] Testprotokoll
+
+NOTE: Beschreiben Sie hier Testfälle und -ergebnisse. Sie können die Testfall-Spezifiation von einzelnen Testdurchführungen trennen. Letztlich reicht hier aber das Protokoll der letzten Testdurchführung vor der Übergabe an den Betreuer. Sollten Sie Ihre Tests automatisieren, können Sie an dieser Stelle auch auf generierte Reports verweisen.
+
+[[TTS-Komponente]]
+== [[TTS-Komponente]] Backend: TTS-Komponente
+
+[[TF01]]
+=== [[TF01]] /TF01/ Validierung der SSML-Transformation (Markdown & Shortcodes)
+[horizontal]
+Anwendungsfall:: link:../system/01_anforderungen/03_anwendungsfaelle#LF01[/LF01/] (Podcast generieren)
+Beschreibung:: Folgende Schritte sind auszuführen:
++
+1. Übergabe eines Skript-Strings mit Markdown-Elementen (**fett**, *kursiv*) und Shortcodes (`[year: 2024]`, `[pause: 500ms]`, `[spell: API]`, `[dur: 2m]`).
+2. Aufruf der internen Methode `_prepare_final_ssml`.
+3. Abgleich des resultierenden Strings mit den Google-SSML-Spezifikationen.
+erwartetes Ergebnis:: Der Text ist vollständig in `<speak>`-Tags eingeschlossen. Markdown wurde in `<emphasis>`-Tags und Shortcodes in die entsprechenden `<say-as>`- oder `<break>`-Tags umgewandelt.
+Ergebnis::
+
+[[TF02]]
+=== [[TF02]] /TF02/ Korrekte Zuordnung bei Sprecherwechsel im Dialog
+[horizontal]
+Anwendungsfall:: link:../system/01_anforderungen/03_anwendungsfaelle#LF10[/LF10/] (SprecherInnen und Emotionen wählen)
+Beschreibung:: Folgende Schritte sind auszuführen:
++
+1. Erstellung zweier `PodcastStimme`-Objekte mit unterschiedlichen TTS-IDs.
+2. Eingabe eines Skripts, das Zeilen mit `SprecherName:` Präfixen enthält.
+3. Prüfung, ob der `GoogleTTSService` den Text korrekt in `dialog_blocks` mit den jeweils zugeordneten `VoiceSelectionParams` aufteilt.
+erwartetes Ergebnis:: Das Audio-Objekt wird aus Segmenten beider Stimmen zusammengesetzt. Die Stimmen entsprechen den in der Datenbank hinterlegten IDs für die gewählte Sprache.
+Ergebnis::
+
+[[TF03]]
+=== [[TF03]] /TF03/ Intelligentes Chunking bei Text-Überlänge
+[horizontal]
+Anwendungsfall:: link:../system/01_anforderungen/03_anwendungsfaelle#LF01[/LF01/] (Podcast generieren)
+Beschreibung:: Folgende Schritte sind auszuführen:
++
+1. Eingabe eines sehr langen Textabschnitts (z. B. 3000 Zeichen) ohne Sprecherwechsel.
+2. Durchführung der `generate_audio` Methode.
+3. Validierung der Logik in `_text_splitter`.
+erwartetes Ergebnis:: Der Text wird automatisch in Chunks unterteilt. Die Trennung erfolgt nicht hart nach Zeichenanzahl, sondern an logischen Satzenden (NLTK-Tokenisierung), um die Sprachmelodie zu erhalten.
+Ergebnis::
+
+[[TF04]]
+=== [[TF04]] /TF04/ Überprüfung der Retry-Logik bei API-Engpässen
+[horizontal]
+Anwendungsfall:: link:../system/01_anforderungen/03_anwendungsfaelle#LF01[/LF01/] (Podcast generieren)
+Beschreibung:: Folgende Schritte sind auszuführen:
++
+1. Simulation einer `ResourceExhausted` oder `ServiceUnavailable` Exception während des API-Calls.
+2. Überwachung der Versuchsanzahl (Attempt 1 bis 3) und der Wartezeiten (`time.sleep`).
+erwartetes Ergebnis:: Der Service bricht den Vorgang nicht beim ersten Fehler ab, sondern führt die definierten Retries durch. Erst nach dem dritten Fehlversuch wird ein `TTSServiceError` geloggt.
+Ergebnis::
+
+[[TF05]]
+=== [[TF05]] /TF05/ Generierung von Audio aus Text
+[horizontal]
+Anwendungsfall:: link:../system/01_anforderungen/03_anwendungsfaelle#LF01[/LF01/] (Podcast generieren)
+Beschreibung:: Folgende Schritte sind auszuführen:
++
+1. Eingabe eines einfachen Textskripts.
+2. Starten des Generierungsprozesses über den `workflow` oder `tts_service`.
+3. Überprüfung, ob eine valide Audio-Datei im Ausgabeverzeichnis erstellt wurde.
+erwartetes Ergebnis:: Eine abspielbare Audiodatei wurde erfolgreich generiert.
+Ergebnis::Automatisiert (pytest) – OK (2026-01-18)
+
+
+
+[[LLM-Komponente]]
+== [[LLM-Komponente]] Backend: LLM-Komponente
+
+[[TF06]]
+=== [[TF06]] /TF06/ Dummy-Modus liefert Fallback-Text
+[horizontal]
+Anwendungsfall:: link:../system/01_anforderungen/03_anwendungsfaelle#LF01[/LF01/] (Podcast generieren)
+Beschreibung::
++
+1. LLMService mit `use_dummy=True` instanziieren.
+2. `generate_script("KI", config)` aufrufen.
+erwartetes Ergebnis:: Rückgabe enthält Dummy/Fallback-Text, kein API-Call.
+Ergebnis:: Automatisiert (pytest) – OK (alle Tests bestanden, 2026-01-18)
+
+[[TF07]]
+=== [[TF07]] /TF07/ User-Prompt: Dauer & Quelle robust (kein Crash bei falschen Werten)
+[horizontal]
+Anwendungsfall:: link:../system/01_anforderungen/03_anwendungsfaelle#LF01[/LF01/]
+Beschreibung::
++
+1. `dauer="abc"` und/oder `source_max_chars="abc"` setzen.
+2. `_user_prompt()` aufrufen.
+erwartetes Ergebnis:: Fallback-Werte werden genutzt, Prompt wird korrekt gebaut.
+Ergebnis:: Automatisiert (pytest) – OK (2026-01-18)
+
+[[TF08]]
+=== [[TF08]] /TF08/ Retry-Logik bei 429 / Serverfehlern
+[horizontal]
+Anwendungsfall:: link:../system/01_anforderungen/03_anwendungsfaelle#LF01[/LF01/]
+Beschreibung::
++
+1. `requests.post` mocken: 1. Call `HTTP 429`, 2. Call `HTTP 200`.
+2. `_ask_gemini()` aufrufen.
+erwartetes Ergebnis:: Beim zweiten Versuch Erfolg, Text wird zurückgegeben.
+Ergebnis:: Automatisiert (pytest) – OK (2026-01-18)
+
+[[TF09]]
+=== [[TF09]] /TF09/ Fehlerbehandlung: Timeout/Netzwerkfehler -> LLMServiceError
+[horizontal]
+Anwendungsfall:: link:../system/01_anforderungen/03_anwendungsfaelle#LF01[/LF01/]
+Beschreibung::
++
+1. `requests.post` mocken und `Timeout`/`RequestException` werfen lassen.
+2. `_ask_gemini()` aufrufen.
+erwartetes Ergebnis:: Es wird `LLMServiceError` geworfen (oder Dummy-Fallback in `generate_script`).
+Ergebnis:: Automatisiert (pytest) – OK (2026-01-18)
+
+[[TF10]]
+=== [[TF10]] /TF10/ Antwortformat ungültig -> LLMServiceError
+[horizontal]
+Anwendungsfall:: link:../system/01_anforderungen/03_anwendungsfaelle#LF01[/LF01/]
+Beschreibung::
++
+1. `requests.post` mocken: `HTTP 200`, aber JSON ohne `candidates/.../text`.
+2. `_ask_gemini()` aufrufen.
+erwartetes Ergebnis:: `LLMServiceError` wird geworfen.
+Ergebnis:: Automatisiert (pytest) – OK (2026-01-18)
+
+NOTE: Testausführung: `PYTHONPATH=. pytest` (21 Tests grün).
+Optional: Coverage: `PYTHONPATH=. pytest --cov=services`
+
+[[Frontend-Selenium]]
+== [[Frontend-Selenium]] Frontend: End-to-End Tests (Selenium)
+
+NOTE: Diese Tests simulieren echte Benutzerinteraktionen im Browser mittels Selenium WebDriver und Mock-Backend.
+
+[[TF11]]
+=== [[TF11]] /TF11/ Initialer App-Start & Login-Schutz
+[horizontal]
+Anwendungsfall:: link:../system/01_anforderungen/03_anwendungsfaelle#LF05[/LF05/] (Registrierung/Login)
+Beschreibung:: Folgende Schritte sind auszuführen:
++
+1. Öffnen der App-URL im Browser ohne aktive Session.
+2. Prüfung der sichtbaren UI-Elemente.
+erwartetes Ergebnis::
+* Die Login-Seite (Header "Login") ist sichtbar.
+* Der geschützte Bereich ("Deine Podcasts") ist nicht sichtbar oder zugänglich.
+Ergebnis:: Automatisiert (pytest) – OK (2026-01-21)
+
+[[TF12]]
+=== [[TF12]] /TF12/ Vollständiger Login-Prozess
+[horizontal]
+Anwendungsfall:: link:../system/01_anforderungen/03_anwendungsfaelle#LF05[/LF05/] (Registrierung per E-Mail)
+Beschreibung:: Folgende Schritte sind auszuführen:
++
+1. Eingabe einer gültigen E-Mail (`test@smail.th-koeln.de`).
+2. Klick auf "Code anfordern".
+3. Eingabe des (gemockten) Verifizierungscodes (`12345678`).
+4. Klick auf "Anmelden".
+erwartetes Ergebnis::
+* Der Benutzer wird authentifiziert.
+* Die Ansicht wechselt zur Startseite ("Deine Podcasts").
+Ergebnis:: Automatisiert (pytest) – OK (2026-01-21)
+
+[[TF13]]
+=== [[TF13]] /TF13/ Quellen-Import (Datei-Upload & Übernahme)
+[horizontal]
+Anwendungsfall:: link:../system/01_anforderungen/03_anwendungsfaelle#LF09[/LF09/] (Datei hochladen)
+Beschreibung:: Folgende Schritte sind auszuführen:
++
+1. Upload einer Dummy-Textdatei im "Home"-Bereich.
+2. Warten auf Erscheinen des Buttons "Quelle übernehmen".
+3. Klick auf den Button und Prüfung der Textfelder.
+erwartetes Ergebnis::
+* Der extrahierte Text (Mock-Content) erscheint im Vorschau-Feld "Quelle (Text)".
+* Das Themen-Feld wird automatisch mit dem Titel der Quelle befüllt.
+Ergebnis:: Automatisiert (pytest) – OK (2026-01-21)
+
+[[TF14]]
+=== [[TF14]] /TF14/ End-to-End Podcast Generierung
+[horizontal]
+Anwendungsfall:: link:../system/01_anforderungen/03_anwendungsfaelle#LF01[/LF01/] (Podcast generieren)
+Beschreibung:: Test des gesamten Workflows ("Happy Path"):
++
+1. Eingabe eines Themas ("Selenium Test Topic").
+2. Klick auf "Skript Generieren" und Validierung des Skript-Editors.
+3. Klick auf "Podcast Generieren" (Audio-Synthese).
+4. Rückkehr zur Startseite.
+erwartetes Ergebnis::
+* Die Seite "Skript Bearbeiten" zeigt den generierten Mock-Text.
+* Der Audio-Player wird nach der Generierung angezeigt und enthält ein abspielbares Element.
+* Nach Rückkehr zur Startseite erscheint der neue Podcast in der Liste ("Deine Podcasts").
+Ergebnis:: Automatisiert (pytest) – OK (2026-01-21)
+
+[[TF15]]
+=== [[TF15]] /TF15/ Teilen-Funktionalität und Sichtbarkeit
+[horizontal]
+Anwendungsfall:: link:../system/01_anforderungen/03_anwendungsfaelle#LF07[/LF07/] (Informationsseiten/Teilen)
+Beschreibung:: Folgende Schritte sind auszuführen:
++
+1. Klick auf den "Share"-Button eines existierenden Podcasts.
+2. Überprüfung des generierten Share-Links.
+3. Aktivierung des Toggles "Link öffentlich machen".
+erwartetes Ergebnis::
+* Die Navigations wechselt zur "Share Page".
+* Ein gültiger Link (`.../share/...`) wird angezeigt.
+* Die Statusmeldung bestätigt die Änderung der Sichtbarkeit ("Link ist jetzt öffentlich").
+Ergebnis:: Automatisiert (pytest) – OK (2026-01-21)
+
+[[TF16]]
+=== [[TF16]] /TF16/ Podcast löschen
+[horizontal]
+Anwendungsfall:: link:../system/01_anforderungen/03_anwendungsfaelle#LF11[/LF11/] (Podcast löschen)
+Beschreibung:: Folgende Schritte sind auszuführen:
++
+1. Identifikation eines vorhandenen Podcasts auf der Startseite ("Test Podcast").
+2. Klick auf den Button "🗑️ Löschen".
+3. Warten auf UI-Update.
+erwartetes Ergebnis::
+* Das Podcast-Element (Card) verschwindet aus der Liste.
+* Es wird kein Fehler geworfen.
+Ergebnis:: Automatisiert (pytest) – OK (2026-01-21)
+
+[[TF17]]
+=== [[TF17]] /TF17/ Logout Funktionalität
+[horizontal]
+Anwendungsfall:: link:../system/01_anforderungen/03_anwendungsfaelle#LF05[/LF05/] (Registrierung/Login)
+Beschreibung:: Folgende Schritte sind auszuführen:
++
+1. Klick auf den "Logout"-Button im Header der Anwendung.
+2. Prüfung der Zielseite.
+erwartetes Ergebnis::
+* Die Session wird beendet.
+* Der Benutzer wird zurück zur Login-Maske geleitet.
+Ergebnis:: Automatisiert (pytest) – OK (2026-01-21)

@@ -1,0 +1,230 @@
+[[sec_entwicklung]]
+= Entwicklung
+
+[NOTE]
+====
+Dieser Abschnitt beschreibt, wie eine Entwicklungsumgebung für das System eingerichtet wird, wie der Quellcode ausgeführt wird und wo sich die wichtigsten Bestandteile im Repository befinden.
+====
+
+
+[[sec_voraussetzungen]]
+== Voraussetzungen
+
+[NOTE]
+====
+Installierte Tools / Software, die für die Entwicklung benötigt werden.
+====
+
+* Git >= 2.6
+* Python >= 3.10
+* pip / venv
+* ffmpeg
+* Zugriff auf Google Cloud Credentials (für Text-to-Speech), z.B. via `GOOGLE_APPLICATION_CREDENTIALS`
+* Zugriffsdaten für Datenbank + SSH
+* Gemini API Key (Google Gemini Developer API)
+
+
+[[sec_setup]]
+== Projekt einrichten
+
+[NOTE]
+====
+Projekt klonen, virtuelle Umgebung anlegen, Dependencies installieren.
+====
+
+Repository klonen:
+
+[source,bash]
+----
+git clone https://gitlab.nt.fh-koeln.de/gitlab/syp25/team04.git
+cd team04
+----
+
+Virtuelle Umgebung erstellen und aktivieren:
+
+[source,bash]
+----
+python3 -m venv venv
+source venv/bin/activate
+----
+
+Abhängigkeiten installieren:
+
+[source,bash]
+----
+pip install -r requirements.txt
+----
+
+
+[[sec_config]]
+== Konfiguration (ENV / Secrets)
+
+[NOTE]
+====
+Für den lokalen Start werden Umgebungsvariablen benötigt.
+Empfehlung: Eine `.env` Datei im Projektroot anlegen (nicht committen).
+====
+
+Beispiel `.env` Datei:
+
+[source,bash]
+----
+# LLM (Gemini)
+GEMINI_API_KEY=...
+
+# Google TTS
+GOOGLE_APPLICATION_CREDENTIALS=/absoluter/pfad/zu/service_account.json
+
+# DB / SSH
+SSH_HOST=...
+SSH_PORT=22
+SSH_USER=...
+SSH_KEY_PATH=/absoluter/pfad/id_rsa
+
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_USER=...
+DB_PASSWORD=...
+DB_NAME=...
+----
+
+Hinweise:
+
+* Ohne `GEMINI_API_KEY` läuft das System nur im Dummy-Modus (falls aktiviert).
+* Für Google TTS muss ein Service Account vorhanden sein und die Variable `GOOGLE_APPLICATION_CREDENTIALS` korrekt gesetzt sein.
+* Wenn die Datenbank über einen SSH-Tunnel angesprochen wird, müssen SSH-Daten korrekt konfiguriert sein.
+
+[NOTE]
+====
+Beschreiben Sie auch, welche wichtigen Parameter beim obigen Vorgehen verändert werden können und wie dies geschieht.
+====
+
+
+[[sec_run]]
+== Anwendung starten
+
+[NOTE]
+====
+In Python-Projekten gibt es kein klassisches „Build“ wie bei Java.
+Stattdessen: Dependencies installieren und Programm starten.
+====
+
+Starten der Anwendung (Gradio UI):
+
+[source,bash]
+----
+python3 main.py
+----
+
+Standardmäßig startet Gradio lokal auf:
+
+----
+http://127.0.0.1:7860
+----
+
+[NOTE]
+====
+Falls die DB beim Start über SSH initialisiert wird, muss der SSH-Zugang funktionieren.
+Andernfalls kann es beim Import/Startup zu Fehlern kommen (z.B. wenn beim UI-Start sofort `get_voices()` aus der DB geladen wird).
+====
+
+
+[[sec_tests]]
+== Tests
+
+[NOTE]
+====
+Automatisierte Tests ausführen.
+====
+
+[source,bash]
+----
+PYTHONPATH=. pytest --cov=services
+----
+
+
+[[sec_codebase]]
+== Code-Base
+
+[NOTE]
+====
+Grobe Struktur der Codebase: wo welche Komponenten liegen.
+====
+
+Typische Struktur:
+
+* `frontend/`
+** `ui.py` – Gradio Benutzeroberfläche
+(Inputs: Thema, Stimmen, Rollen, Quelle/PDF/URL, Navigation)
+
+* `services/`
+** `workflow.py` – Orchestrierung: LLM → Skript → TTS → Speicherung in DB
+** `llm_service.py` – Prompt-Building + Aufruf Gemini
+(inkl. Rollen, Sprache, Stil, Source-Text)
+** `tts_service.py` – Google Cloud Text-to-Speech
+(Speaker-Parsing, Chunking, Audio Export)
+** `login_service.py` – Login via Smail-Code (falls verwendet)
+
+* `database/`
+** `database.py` – DB-Verbindung, ggf. SSH-Tunnel, Session Handling
+** `models.py` – SQLAlchemy Models (Podcast, Auftrag, Stimmen, Texte)
+
+* `repositories/`
+** Zugriffsschicht auf DB
+(z.B. VoiceRepo, PodcastRepo, TextRepo, JobRepo)
+
+* `interfaces/`
+** Interfaces / Abstraktionen für Services
+(ILLMService, ITTSService, etc.)
+
+* `output/`
+** generierte MP3 Dateien
+
+* `tests/`
+** Unit- und Integrationstests
+
+
+[[sec_ablauf]]
+== Laufzeit-Ablauf (High-Level)
+
+[NOTE]
+====
+Kurzbeschreibung, was beim Klick auf „Skript generieren“ und „Podcast generieren“ passiert.
+====
+
+1. UI: Nutzer gibt Thema ein, wählt Sprache/Stimmen/Rollen und optional Quelle (PDF/URL/Text).
+2. UI: Quelle wird lokal in Text umgewandelt (PDF/URL → `source_text`) und an Workflow weitergegeben.
+3. Workflow → `LLMService`:
+baut System- und User-Prompt und ruft Gemini auf.
+4. Ergebnis: Skript wird im UI angezeigt und kann bearbeitet werden.
+5. Workflow → `TTSService`:
+parst Sprecherzeilen („Name:“), erzeugt Audio-Chunks pro Sprecher, ruft Google TTS auf.
+6. Audio wird als MP3 gespeichert und Metadaten werden in der DB gespeichert.
+7. UI lädt die Podcast-Liste neu und zeigt den neuen Podcast an.
+
+
+[[sec_docs]]
+== Dokumentation / Hinweise für Weiterentwicklung
+
+[NOTE]
+====
+Typische Anpassungspunkte für zukünftige Erweiterungen.
+====
+
+* Sprecher-/Rollenlogik:
+`services/llm_service.py`
+(z.B. `_roles_instruction`, `_system_prompt`)
+
+* Quellen-Verarbeitung (PDF/URL/Text):
+im `frontend/ui.py`
+(z.B. `extract_text_from_file`, `fetch_text_from_url`)
+
+* TTS-Parsing/Chunking:
+`services/tts_service.py`
+(Methoden wie `generate_audio`, `_text_splitter`)
+
+* DB-Funktionalität:
+`database/` und `repositories/`
+
+* Neue Features immer als GitLab Issue dokumentieren
+(inkl. Akzeptanzkriterien + Definition of Done)

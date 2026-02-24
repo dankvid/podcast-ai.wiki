@@ -1,0 +1,45 @@
+[[sec:kontext]]
+= [[sec:kontext]] Kontext
+
+[plantuml]
+[[fig:kontext]]
+.Kontext
+----
+component PodcastGenerator <<system>> #lightgreen
+interface WebUI <<HTTP>> #lightgreen
+WebUI -down- PodcastGenerator
+
+component GoogleGemini <<system>>
+interface GeminiAPI <<HTTP>>
+GoogleGemini -left- GeminiAPI
+PodcastGenerator ..> GeminiAPI: uses
+
+component GoogleTTS <<system>>
+interface TTSAPI <<HTTP>>
+GoogleTTS -left- TTSAPI
+PodcastGenerator ..> TTSAPI: uses
+
+component MariaDB <<system>>
+interface SQL <<TCP/IP>>
+MariaDB -up- SQL
+PodcastGenerator ..> SQL: reads/writes
+
+component Browser <<system>>
+Browser .down.> WebUI: uses
+----
+
+== System PodcastGenerator
+Beschreibung:: Der KI Podcast Generator ist das zu entwickelnde System, das aus Texteingaben vollautomatisch Podcasts generiert.
+Schnittstelle WebUI:: Die WebUI ist eine auf Gradio basierende Weboberfläche, über die Benutzer Themen eingeben, Einstellungen (Dauer, Sprache, Sprecher) vornehmen und die generierten Podcasts anhören und herunterladen können.
+
+== System MariaDB
+Beschreibung:: MariaDB ist das relationale Datenbankmanagementsystem, das auf einem externen Linux-Server gehostet wird. Es dient zur persistenten Speicherung von Benutzerdaten, generierten Textbeiträgen, Podcast-Metadaten und Konfigurationsdaten (z.B. Stimmen).
+Schnittstelle SQL:: Die Datenbank wird über einen SSH-Tunnel angesprochen, durch den die SQL-Befehle (via SQLAlchemy ORM) getunnelt werden.
+
+== System GoogleGemini
+Beschreibung:: Google Gemini ist ein externes Large Language Model (LLM), das für die inhaltliche Erstellung des Podcast-Skripts verwendet wird.
+Schnittstelle GeminiAPI:: Die REST-Schnittstelle von Google Gemini, an die der User-Prompt und Systemanweisungen gesendet werden, um das Skript als Text (innerhalb der API-Antwort) zu erhalten.
+
+== System GoogleTTS
+Beschreibung:: Google Text-to-Speech (TTS) ist ein externer Dienst, der das generierte Textskript in natürlich klingende Sprache umwandelt.
+Schnittstelle TTSAPI:: Die API von Google TTS, die Textblöcke und Sprecherinformationen entgegennimmt und MP3-Audiodaten zurückliefert.

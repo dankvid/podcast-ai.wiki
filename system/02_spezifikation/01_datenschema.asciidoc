@@ -1,0 +1,147 @@
+[[sec:datenschema]]
+== Datenschema
+
+[[fig:datenschema]]
+.Datenschema: Logische Datenstruktur
+[plantuml, target="datenschema_logisch", format="png"]
+----
+@startuml
+skinparam linetype ortho
+' ===========================
+' 1. Benutzer (LD01)
+' ===========================
+class Benutzer {
+  <<PK>> userId: Integer
+  smailAdresse: String
+  token: String
+  status: String
+  registrierungsdatum: Date
+  token_timestamp: DateTime
+}
+' ===========================
+' 2. Textbeitrag (LD02)
+' ===========================
+class Textbeitrag {
+  <<PK>> textId: Integer
+  <<FK>> userId: Integer
+  <<FK>> llmId: Integer
+  userPrompt: String?
+  erzeugtesSkript: String
+  titel: String
+  erstelldatum: Date
+  sprache: String
+  loeschzeitpunkt: Date
+}
+' ===========================
+' 3. Quelldatei (LD03)
+' ===========================
+class Quelldatei {
+  <<PK>> dateiId: Integer
+  <<FK>> textId: Integer
+  <<FK>> userId: Integer
+  mimeType: String
+  dateigroesse: Integer
+  dateiname: String
+  dateipfad: String
+  loeschzeitpunkt: Date
+}
+' ===========================
+' 4. LLMModell (LD04)
+' ===========================
+class LLMModell {
+  <<PK>> llmId: Integer
+  modellName: String
+  version: String
+  typ: String
+}
+' ===========================
+' 5. TTSModell (LD05)
+' ===========================
+class TTSModell {
+  <<PK>> modellId: Integer
+  modellName: String
+  version: String
+  typ: String
+}
+' ===========================
+' 6. Konvertierungsauftrag (LD06)
+' ===========================
+class Konvertierungsauftrag {
+  <<PK>> auftragId: Integer
+  <<FK>> textId: Integer
+  <<FK>> modellId: Integer
+  <<FK>> hauptstimmeId: Integer
+  <<FK>> zweitstimmeId: Integer
+  hauptstimmeRolle: String
+  zweitstimmeRolle: String
+  gewuenschteDauer: Integer
+  status: Enum
+}
+' ===========================
+' 7. PodcastStimme (LD07)
+' ===========================
+class PodcastStimme {
+    <<PK>> stimmeId: Integer
+    ui_slot: Integer
+    name : String
+    ttsVoice_de: String
+    ttsVoice_en: String
+    geschlecht: String
+}
+' ===========================
+' 8. Podcast (LD08)
+' ===========================
+class Podcast {
+  <<PK>> podcastId: Integer
+  <<FK>> auftragId: Integer
+  titel: String
+  realdauer: Integer
+  dateipfadAudio: String
+  erstelldatum: Date
+  isPublic: Boolean
+  loeschzeitpunkt: Date
+}
+' ===========================
+' Beziehungen
+' ===========================
+Benutzer "1" -- "0..*" Textbeitrag : erstellt >
+Benutzer "1" -- "0..*" Quelldatei : lädt hoch >
+Textbeitrag "1" -- "0..*" Quelldatei : nutzt als Quelle >
+Textbeitrag "1" -- "1" LLMModell : generiert mit >
+Textbeitrag "1" -- "0..*" Konvertierungsauftrag : wird konvertiert durch >
+Konvertierungsauftrag "1" -- "1" TTSModell : nutzt >
+Konvertierungsauftrag "1" -- "0..1" Podcast : erzeugt >
+Konvertierungsauftrag "0..*" -- "1" PodcastStimme : Hauptstimme >
+Konvertierungsauftrag "0..*" -- "0..1" PodcastStimme : Zweitstimme >
+@enduml
+----
+
+=== Erläuterungen zu den Klassen und Beziehungen
+
+Das Klassendiagramm bildet das _konzeptuelle Modell_ der persistenten Daten ab. Die _Primärschlüssel_ sind als `Integer` definiert, während die _Fremdschlüssel_ logische Verknüpfungen zwischen den Entitäten herstellen.
+
+* *`Benutzer /LD01/`*: +
+Enthält grundlegende Registrierungsdaten wie die `smailAdresse`, die für die Anmeldung notwendig ist. Die `userId` dient als Primärschlüssel.
+
+* *`Textbeitrag /LD02/`*: +
+Diese Entität bildet den Container für einen Generierungsvorgang. Sie speichert den *optionalen* _User-Prompt_ (`userPrompt`) sowie das daraus generierte _Skript_ (`erzeugtesSkript`). Die Erstellung erfolgt mithilfe eines `LLMModell`, das als Fremdschlüssel referenziert wird. Optional können _Quelldateien_ (z. B. PDFs) zur Kontextanreicherung *oder als alleinige Informationsquelle* eingebunden werden. Die Attribute `sprache` und `titel` unterstützen spätere Filterung und Ausgabeoptionen. Das Attribut `loeschzeitpunkt` dient der Einhaltung der _Löschpflicht_ (QA-S-30).
+
+* *`Quelldatei /LD03/`*: +
+Beschreibt Metadaten hochgeladener Dateien, die bei der Textgenerierung verwendet werden. Durch die direkte Verknüpfung zum `Benutzer` können Dateien auch unabhängig von einem einzelnen Textbeitrag verwaltet werden (User Library). Das Attribut `loeschzeitpunkt` dient der Einhaltung der _Löschpflicht_ (QA-S-30), wird jedoch nun flexibel (z. B. gekoppelt an den User-Logout) gehandhabt.
+
+* *`LLMModell /LD04/`*: +
+Repräsentiert das _Language Model_, das für die Textgenerierung zuständig ist (z. B. GPT, Claude, Gemini). Es erzeugt aus dem Benutzer-_Prompt_ *und/oder den Inhalten der verknüpften _Quelldateien_* das finale _Skript_ (`erzeugtesSkript`), das im `Textbeitrag` gespeichert wird. Zusätzlich speichert es allgemeine Metadaten (`modellName`, `version`, `typ`), um die Austauschbarkeit verschiedener LLM-Systeme zu ermöglichen. Damit wird die Qualitätssicherungsanforderung _QA-W-10 (Austauschbarkeit der KI-Komponenten)_ ebenfalls teilweise erfüllt.
+
+* *`TTSModell /LD05/`*: +
+Abstrahiert das für die Sprachsynthese genutzte _Text-to-Speech-System_. Diese Entität stellt sicher, dass unterschiedliche TTS-Engines genutzt oder ersetzt werden können, ohne das Datenmodell zu verändern. Dies erfüllt die Qualitätsanforderung _QA-W-10 (Austauschbarkeit der TTS-Software)_.
+
+* *`Konvertierungsauftrag /LD06/`*: +
+Verbindet einen generierten Text mit einem TTS-Modell, um daraus einen Podcast zu erzeugen. Der Auftrag speichert globale Nutzereinstellungen wie `gewuenschteDauer`. Der Fremdschlüssel `textId` verweist auf den Textbeitrag, `modellId` auf das verwendete TTS-Basismodell. Zusätzlich wählt der Auftrag explizit eine Hauptstimme und optional eine Zweitstimme aus dem Stimmen-Katalog (PodcastStimme) aus, um die Rollenbesetzung festzulegen. Die zugewiesenen Rollen (z. B. "Moderator", "Gast") werden in `hauptstimmeRolle` und `zweitstimmeRolle` gespeichert.
+
+* *`PodcastStimme /LD07/`*: +
+Fungiert als globaler Katalog verfügbarer Sprecherstimmen. Sie definiert technische Parameter für die TTS-Engine (z. B. `ttsVoice_de`, `ttsVoice_en` für sprachspezifische Stimmen-IDs) sowie Stammdaten wie `name` und `geschlecht`. Diese Stimmen sind nicht an einen einzelnen Auftrag gebunden, sondern können flexibel in verschiedenen Aufträgen als Haupt- oder Zweitstimme wiederverwendet werden. Das Attribut `ui_slot` kann für die Sortierung oder Anzeige in der Benutzeroberfläche verwendet werden.
+
+
+
+* *`Podcast /LD08/`*: +
+Stellt das finale _Audio-Endprodukt_ dar, das aus einem abgeschlossenen Konvertierungsauftrag resultiert. Es enthält Metadaten wie `realdauer`, `dateipfadAudio` und `erstelldatum`. Über das Attribut `isPublic` kann der Nutzer steuern, ob der Podcast für andere Anwender freigegeben wird. Das Attribut `loeschzeitpunkt` dient der Einhaltung der _Löschpflicht_ (QA-S-30).

@@ -1,0 +1,21 @@
+[[sec:installation]]
+= [[sec:installation]] Installation
+
+Da es sich beim **KI Podcast Generator** um eine webbasierte Anwendung handelt, ist **keine lokale Installation** auf einem Endgerät erforderlich.
+
+== Voraussetzungen
+Um den Dienst nutzen zu können, benötigen man lediglich:
+
+* Ein internetfähiges Endgerät (PC, Laptop, Tablet oder Smartphone)
+* Einen aktuellen Webbrowser (z.B. Chrome, Firefox oder Safari)
+* Eine stabile Internetverbindung (für Audio-Streaming)
+
+== Zugriff
+Die Anwendung ist unter folgender Adresse erreichbar:
+
+link:https://podcast-ai.dedyn.io[]
+
+Es sind keine weiteren Downloads oder Konfigurationen auf Client-Seite notwendig.
+
+
+

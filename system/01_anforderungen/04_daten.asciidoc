@@ -1,0 +1,34 @@
+[[sec:daten]]
+= [[sec:daten]] Daten
+
+[[sec:LD01]]
+== [[sec:LD01]] /LD01/ Benutzer
+Der **Benutzer** bildet den zentralen Akteur des Systems ab. Diese Entität umfasst alle notwendigen Stammdaten für die Authentifizierung und fungiert als Eigentümer aller erstellten Inhalte. Zudem ist dem Benutzer die persönliche Bibliothek an hochgeladenen Quelldateien zugeordnet.
+
+[[sec:LD02]]
+== [[sec:LD02]] /LD02/ Textbeitrag
+Zentral für die inhaltliche Erstellung ist der **Textbeitrag**. Er bündelt die ursprünglichen Vorgaben des Nutzers (wie Thema und Sprache) mit dem von der KI generierten Dialogskript. Damit stellt er die inhaltliche Basis dar, auf der der spätere Produktionsprozess aufsetzt.
+
+[[sec:LD03]]
+== [[sec:LD03]] /LD03/ Quelldatei
+Externe Wissensdokumente (z. B. PDFs) werden als **Quelldatei** im System abgebildet. Sie dienen dazu, den generierten Inhalten fachlichen Kontext beizusteuern. Da diese Dateien direkt am Benutzer hängen, können sie projektübergreifend für verschiedene Generierungen wiederverwendet werden.
+
+[[sec:LD04]]
+== [[sec:LD04]] /LD04/ LLMModell
+Die Konfiguration der künstlichen Intelligenz zur Textgenerierung wird durch das **LLMModell** repräsentiert. Es legt fest, welche Modellversion verwendet wird, um aus den Eingaben einen strukturierten Dialogtext zu formulieren.
+
+[[sec:LD05]]
+== [[sec:LD05]] /LD05/ TTSModell
+Für die akustische Ausgabe ist das **TTSModell** zuständig. Es beschreibt die technische Komponente der Sprachsynthese und stellt die Verbindung zur genutzten Audio-Engine her, um geschriebenen Text in gesprochene Sprache zu wandeln.
+
+[[sec:LD06]]
+== [[sec:LD06]] /LD06/ Konvertierungsauftrag
+Um aus einem Textbeitrag ein Audioformat zu erzeugen, werden im **Konvertierungsauftrag** alle nötigen Parameter zusammengefasst. Er verknüpft das Skript mit den gewählten Audio-Einstellungen (z. B. Gesamtdauer) und steuert den eigentlichen Produktionsablauf. Hier werden nun auch explizit die Hauptstimme und (optional) eine Zweitstimme aus dem Katalog der PodcastStimmen ausgewählt, um die Rollen (Moderator/Gast) für diesen spezifischen Auftrag zu besetzen.
+
+[[sec:LD07]]
+== [[sec:LD07]] /LD07/ PodcastStimme
+Die **PodcastStimme** bildet einen Katalog aller im System verfügbaren Sprecherstimmen ab. Sie definiert die technischen Parameter für die TTS-Engine (z. B. Voice-ID, Sprache) sowie Stammdaten wie Name und Geschlecht. Diese Stimmen stehen global zur Verfügung und können in verschiedenen Konvertierungsaufträgen unterschiedliche Rollen einnehmen.
+
+[[sec:LD08]]
+== [[sec:LD08]] /LD08/ Podcast
+Das finale Ergebnis des Prozesses liegt als **Podcast** vor. Diese Entität referenziert die fertiggestellte Audiodatei und enthält Metadaten zur Laufzeit. Zudem wird hier der Veröffentlichungsstatus verwaltet, über den die Freigabe der Inhalte für andere Nutzer gesteuert werden kann.

@@ -1,0 +1,8 @@
+[[sec:akteure]]
+= [[sec:akteure]] Akteure
+
+User::
+Als User werden Akteure aufgefasst, die über die Web-Applikation KI-generierte Podcasts erzeugen. Der User interagiert mit dem Frontend, um die Parameter für die Podcast-Erstellung festzulegen. Hierzu gehören primär die Angabe eines Themas, die gewünschte Dauer sowie die Sprache des Podcasts. Nach der Initiierung des Erstellungsprozesses über die Schaltfläche "Podcast erstellen" empfängt der User den fertigen Audio-Podcast. User haben keinen Zugriff auf die Konfiguration der zugrundeliegenden KI-Modelle oder Systemparameter.
+
+Administrator::
+Als Administrator werden Akteure aufgefasst, die für die technische Bereitstellung, Konfiguration, Wartung und Überwachung des gesamten KI Podcast Generators verantwortlich sind. Im Gegensatz zum User interagiert der Administrator nicht primär über die UI zur Podcast-Erstellung, sondern direkt mit der Server-Infrastruktur.

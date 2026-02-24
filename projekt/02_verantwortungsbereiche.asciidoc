@@ -1,0 +1,64 @@
+[[sec_verantwortungsbereiche]]
+= Verantwortungsbereiche
+
+[NOTE]
+====
+Zum Teil ergeben sich Verantwortungsbereiche aus der xref:sec_zeitplanung[Zeitplanung] oben.
+Manche Verantwortungsbereiche münden aber in wiederkehrenden Aufgaben und lassen sich daher schlecht in einer Darstellung wie in der obigen Zeitplanung unterbringen.
+
+Listen Sie die Verantwortungsbereiche und zugehörige Verantwortliche daher zusätzlich auf.
+
+Verteilen Sie hierbei insbesondere auch sämtliche, selbst zu implementierende Komponenten, die Sie in der link:../03_architektur/02_komponenten[Komponenten-Beschreibung] identifiziert haben.
+Achten Sie bitte darauf, dass Sie hier die Komponenten exakt so nennen wie in der Komponenten-Beschreibung.
+====
+
+
+.Verantwortungsbereiche
+|===
+| Verantwortlicher | Verantwortungsbereich
+
+| Alexander Strey  | Qualitätsanforderungen
+| Alexander Strey  | Randbedingungen
+| Alexander Strey  | Datenschema
+| Alexander Strey  | Datenmodell
+| Alexander Strey  | Architektur (Komponenten)
+| Alexander Strey  | Architektur (Kontext)
+| Alexander Strey  | TTS-Service implementiert
+| Alexander Strey  | IService erstellt
+| Alexander Strey  | Login implementiert
+| Alexander Strey  | UI verbessert
+| Alexander Strey  | Markdown zu SSML
+| Alexander Strey  | Cloud-Init Config
+
+
+
+| Khaled Fayzi     | Anwendungsfälle
+| Khaled Fayzi     | Schnittstellen (WebUI)
+| Khaled Fayzi     | Architektur (Laufzeitsicht)
+| Khaled Fayzi     | LLM-Service implementiert
+| Khaled Fayzi     | Benutzer (Entwicklung)
+| Khaled Fayzi     | UI verbessert
+| Khaled Fayzi     | Benutzer (03_benutzung)
+
+| David Genzler    | Anwendungsverhalten
+| David Genzler    | Übersicht technische Komponenten
+| David Genzler    | Architektur (Verteilung)
+| David Genzler    | Datenbank
+| David Genzler    | Datenzugriffsschicht
+| David Genzler    | Server-Administration
+| David Genzler    | CI/CD
+| David Genzler    | Containerisierung (Docker)
+
+| Mustafa Canbakan | Akteure
+| Mustafa Canbakan | Frontend
+| Mustafa Canbakan | Workflow verbessert
+| Mustafa Cakan    | Daten
+| Mustafa Cakan    | Schnittstellen (API)
+| Mustafa Cakan    | workflow
+
+
+
+
+|AI|Entkopplung
+|AI|Prototypen lauffähig gemacht
+|===

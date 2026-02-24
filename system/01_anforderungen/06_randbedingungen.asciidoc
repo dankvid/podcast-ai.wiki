@@ -1,0 +1,31 @@
+[[sec:randbedinungen]]
+= [[sec:randbedinungen]] Randbedingungen
+
+
+[[sec:rb-d-10]]
+== [[sec:rb-d-10]] /RB-D-10/ Verständlichkeit der Dokumentation
+Die gesamte Projektdokumentation muss so verfasst werden, dass mindestens ein Projektmitglied sie versteht.
+
+[[sec:rb-d-20]]
+== [[sec:rb-d-20]] /RB-D-20/ Aktualität der Dokumentation
+Die Dokumentation muss kontinuierlich dem fortschreitenden Wissensstand im Projekt angepasst werden.
+
+[[sec:rb-d-30]]
+== [[sec:rb-d-30]] /RB-D-30/ Diagramme
+Alle Diagramme müssen eine *Beschriftung* und einen *begleitenden, erläuternden Text* aufweisen. Die Abbildungen müssen im *PDF-Export leserlich* und vollständig sein.
+
+[[sec:rb-d-40]]
+== [[sec:rb-d-40]] /RB-D-40/ Quellcode-Kommentierung
+Jede Methode und Klasse im Source Code muss mit aussagekräftigen Kommentaren (z.B. JavaDoc-Stil) versehen werden. Dies dient der Sicherstellung einer guten Entwickler-Dokumentation.
+
+[[sec:rb-d-50]]
+== [[sec:rb-d-50]] /RB-D-50/ Commit-Kommentare
+Jeder Git Commit muss *eindeutige und sinnvolle Kommentare* enthalten, die die vorgenommenen Änderungen kurz und prägnant zusammenfassen.
+
+[[sec:rb-t-10]]
+== [[sec:rb-t-10]] /RB-T-10/ Versionskontrolle
+Der gesamte Source-Code und die Dokumentation müssen über *Git* und die zentrale *GitLab*-Instanz versioniert werden.
+
+[[sec:rb-t-20]]
+== [[sec:rb-t-20]] /RB-T-20/ KI-Lokalisierung
+Das zur Skriptgenerierung verwendete Large Language Model (LLM) muss *lokal auf dem Server* der Web-Applikation ausgeführt werden.

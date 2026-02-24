@@ -1,0 +1,141 @@
+[[sec:benutzung]]
+= Benutzung
+
+NOTE: Dieses Kapitel beschreibt die Benutzung des KI Podcast Generators aus Sicht eines Endnutzers. Der Ablauf ist vollständig von der Anmeldung bis zum Abspielen, Herunterladen und Teilen eines fertigen Podcasts dokumentiert. Zu jedem Schritt sind Screenshots der UI eingebunden.
+
+== 1. Anmeldung
+
+Der Zugriff erfolgt über ein E-Mail-basiertes Login-Verfahren.
+
+. Der Nutzer öffnet die Web-Anwendung.
+. Er gibt seine E-Mail-Adresse ein und klickt auf „Code anfordern“.
+. Das System sendet einen zeitlich begrenzten Login-Code per E-Mail.
+. Der Nutzer trägt den Code in der Web-Oberfläche ein und meldet sich an.
+
+image::../../abbildungen/login.png[Login – E-Mail eingeben]
+image::../../abbildungen/email_code.png[E-Mail – Login-Code erhalten]
+image::../../abbildungen/login_code.png[Login – Code eingeben]
+
+
+== 2. Startseite (Podcast-Konfiguration)
+
+Nach erfolgreichem Login gelangt der Nutzer auf die Startseite. Hier wird ein neuer Podcast konfiguriert. Der Nutzer kann die gewünschten Parameter festlegen.
+
+image::../../abbildungen/mainpage.png[Startseite – Podcast konfigurieren]
+
+=== 2.1 Dauer auswählen
+
+Die Dauer beeinflusst die Ziel-Länge des Skripts (z.B. kurz/mittel/lang).
+
+image::../../abbildungen/dropdown_dauer.png[Dauer auswählen]
+
+=== 2.2 Sprecher auswählen
+
+Der Nutzer wählt die Hauptstimme (Sprecher 1) und optional eine zweite Stimme (Sprecher 2).
+
+image::../../abbildungen/dropdown_sprecher_1.png[Sprecher 1 auswählen]
+image::../../abbildungen/dropdown_sprecehr_2.png[Sprecher 2 auswählen (optional)]
+
+=== 2.3 Rollen der Sprecher festlegen
+
+Zusätzlich können Rollen vergeben werden (z.B. Moderator, Experte). Diese Rollen beeinflussen den Stil des generierten Dialogs.
+
+image::../../abbildungen/rolle_1.png[Rolle Sprecher 1 auswählen]
+image::../../abbildungen/rolle_2.png[Rolle Sprecher 2 auswählen]
+
+== 3. Inhaltliche Quelle hinzufügen
+
+Der Nutzer kann einen Podcast entweder ausschließlich auf Basis eines eingegebenen Themas erstellen oder zusätzlich eine inhaltliche Quelle angeben.
+Wird eine Quelle bereitgestellt, nutzt das System diese als inhaltliche Grundlage für die Skriptgenerierung.
+
+Mögliche Eingaben sind:
+
+- Nur ein Thema
+- Optional: Upload einer PDF- oder TXT-Datei
+- Optional: Eingabe einer URL (Webseite)
+
+Nach Klick auf „Datei auswählen“ öffnet sich der systemeigene Dateiauswahl-Dialog des Betriebssystems,
+in dem der Nutzer die gewünschte Datei von seinem lokalen Rechner auswählen kann.
+
+image::../../abbildungen/dateiauswahl.png[Skript bearbeiten]
+
+Die Quelle wird vom System ausgelesen und als Kontext für die Skriptgenerierung verwendet.
+
+
+
+== 4. Skript generieren
+
+Nachdem Thema und/oder Quelle gesetzt sind, startet der Nutzer die Skriptgenerierung über „Skript generieren“.
+
+
+
+Während der Generierung wird ein Ladebildschirm angezeigt.
+Der Nutzer kann den Vorgang jederzeit abbrechen, falls die Generierung zu lange dauert oder versehentlich gestartet wurde.
+
+image::../../abbildungen/laden_der_skript.png[Hinweis: gleicher Screen – je nach UI kann hier auch das Laden sichtbar sein]
+
+== 5. Skript überprüfen und bearbeiten
+
+Nach der Generierung wird das Skript angezeigt. Der Nutzer kann den Text anpassen, bevor die Audio-Datei erzeugt wird.
+
+Über den „Zurück“-Button kann jederzeit zur vorherigen Seite gewechselt werden.
+
+image::../../abbildungen/skript_bearbeiten.png[Skript bearbeiten]
+
+=== 5.1 Hinweise zur Sprachsteuerung (TTS-Markierungen)
+
+Das System unterstützt einfache Markierungen, damit die Sprachausgabe natürlicher klingt (z.B. Pausen, Betonungen, Buchstabieren). Diese Hinweise werden in der UI angezeigt.
+
+image::../../abbildungen/skript_bearbeiten_tutorial.png[Anleitung: Pausen, Betonung, Buchstabieren]
+
+== 6. Podcast (Audio) generieren
+
+Durch Klick auf „Podcast generieren“ wird das Skript per Text-to-Speech in eine MP3-Datei umgewandelt.
+
+Währenddessen wird ein Ladebildschirm angezeigt. Der Vorgang kann abgebrochen werden.
+
+image::../../abbildungen/laden_podcast.png[Hinweis: gleicher Screen – je nach UI kann hier auch das Laden sichtbar sein]
+
+
+== 7. Podcasts verwalten (Übersicht)
+
+Nach erfolgreicher Audio-Erzeugung erscheint der Podcast in der Übersicht „Deine Podcasts“. Dort kann der Nutzer vorhandene Podcasts verwalten.
+
+Mögliche Aktionen:
+- Abspielen
+- Herunterladen
+- Löschen
+- Teilen
+
+image::../../abbildungen/liste_der_podcasts.png[Deine Podcasts – Übersicht]
+
+== 8. Podcast abspielen
+
+Durch Klick auf „Play“ öffnet sich der Player und der Podcast kann angehört werden.
+
+Über den Button „Zurück zur Startseite“ kann der Nutzer jederzeit zur Hauptübersicht zurückkehren.
+
+
+image::../../abbildungen/podcast_hoeren.png[Podcast anhören – Player]
+
+== 9. Podcast teilen
+
+Über „Teilen“ wird ein Link erzeugt, den der Nutzer kopieren kann. Je nach Einstellung kann der Link öffentlich oder privat sein.
+
+image::../../abbildungen/teilen.png[Podcast teilen – Link kopieren]
+
+== 10. Informationsseiten
+
+Neben der Hauptfunktion gibt es Informationsseiten:
+
+=== 10.1 Nutzungsbedingungen
+
+Hier werden rechtliche Hinweise und Nutzungsregeln angezeigt.
+
+image::../../abbildungen/nutzungsbedingungen.png[Nutzungsbedingungen]
+
+=== 10.2 Über-Seite
+
+Hier findet der Nutzer eine kurze Beschreibung des Projekts und der verwendeten Technologie.
+
+image::../../abbildungen/über.png[Über-Seite]

@@ -1,0 +1,27 @@
+ifndef::imagesdir[]
+:imagesdir: ../../abbildungen
+endif::[]
+
+[[sec:verhalten]]
+= [[sec:verhalten]] Verhalten
+
+.UML-Zustandsdiagramm für "Podcast erstellen"
+[[fig-statechart-podcast-generieren]]
+image::podcast_generieren.png[]
+
+Im folgenden wird das Verhalten des Systems bei der generierung eines Podcasts beschrieben. Dieser Ablauf entspricht dem zentralen Use-Case /LF01/ Podcast generieren und orientiert sich an den Nutzerinteraktionen aus den Wireframes.
+
+Der Nutzer beginnt auf der Startmaske („Neuen Podcast erstellen“), auf der er entweder ein Thema eingibt oder eine Datei hochlädt (vgl. Use-Case /LF09/ Datei hochladen (PDF/Text)). Zudem wählt er Parameter wie Sprache (Deutsch/Englisch), gewünschte Dauer (zwischen 1 und 20 Minuten) sowie ggf. Sprecher und Emotionen aus. Sobald alle erforderlichen Eingaben getätigt wurden, kann der Nutzer über den Button „Skript generieren“ die Skripterstellung starten. Das System prüft dabei, ob mindestens ein Thema oder eine gültige Quelldatei vorhanden ist und eine Dauer festgelegt wurde (Guard). Anschließend wird das Skript mittels eines Large Language Models (LLM) generiert (vgl. QA-F-10). Tritt währenddessen ein Fehler auf (z.B. Timeout oder ungültige Eingabe), kehrt das System zum Zustand „Eingabe_bereit“ zurück und zeigt dem Nutzer die Fehlermeldung an. Im Erfolgsfall wird das Skript in einem separaten Bearbeitungsdialog („Skript bearbeiten“) angezeigt, in dem der Nutzer das Skript noch manuell bearbeiten kann.
+
+Nach Bestätigung durch einen Klick auf „Podcast generieren“ (vorausgesetzt, das Skript ist nicht leer) beginnt die Umwandlung in Audio mittels des TTS-Systems. Nach QA-E-10 wird dieser Schritt bei einem 5-minütigen Podcast nicht länger als 30 Sekunden dauern. Sollte die Generierung fehlschlagen, kehrt der Nutzer zum Skript-Bearbeitungsmodus zurück, um Korrekturen vornehmen zu können.
+
+Ist die Audio erfolgreich generiert, erreicht die Anfrage den Zustand „Podcast_bereit“. Der Nutzer kann nun folgende Aktionen durchführen:
+
+* **„Play“**: Startet die Audio-Wiedergabe im Browser (Use-Case /LF02/ Audio abspielen).
+* **„Download“**: Lädt die Audiodatei herunter (Use-Case /LF04/ Podcast herunterladen).
+* **„Teilen“**: Öffnet einen Dialog zur Weitergabe (via Link).
+* **„Löschen“**: Entfernt den Podcast inklusive Audiodatei und aller temporären Quelldaten gemäß QA-S-30 (Use-Case /LF11/ Podcast löschen).
+
+Alle Aktionen außer „Löschen“ kehren nach Abschluss in den Zustand „Podcast_bereit“ zurück. Der Zustand „Podcast_geloescht“ beendet den Lebenszyklus und führt zur Rückkehr in den Initialzustand, wobei keine Nutzerdaten persistiert bleiben.
+
+Weitere Use-Cases wie /LF05/ Registrierung per E-Mail und /LF07/ Informationsseiten anzeigen wurden bewusst nicht im State-Chart abgebildet, da sie keinen wirklich relevanten Zustandswechsel im Kernsystem verursachen. Die Registrierung erfolgt ausschließlich über einen Magic-Link ohne persistente Nutzerdaten (vgl. QA-S-20), während Informationsseiten statisch sind und keine Interaktion mit der Generierungslogik erfordern. Beide Use-Cases sind daher funktional isoliert und beeinflussen nicht die UX des zentralen Workflows. Dennoch werden sie vollständig implementiert und tragen zur Gesamtfunktionalität des Systems bei.

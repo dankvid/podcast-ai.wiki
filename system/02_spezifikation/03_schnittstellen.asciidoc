@@ -1,0 +1,397 @@
+// In dieser Datei wird ein Bild mittels image eingebunden.
+// imagesdir verweist auf den Ordner, in dem die Bilder liegen.
+ifndef::imagesdir[]
+:imagesdir: ../../abbildungen
+endif::[]
+
+[[sec:ui]]
+= User Interface `KI_Podcast_Generator_WebUI`
+
+NOTE: Dieser Abschnitt beschreibt die Benutzungsschnittstelle des Systems.
+Die Darstellung erfolgt über ein **Wireframe (Layout)** und ein **Flowchart (Ablauf)**.
+
+== Wireframe der Benutzeroberfläche
+Die folgende Abbildung zeigt die **Hauptmaske** des KI-Podcast-Generators:
+Eingabeformular, Sprecher- und Rollenwahl, Emotionen, Text/PDF-Upload sowie die Podcast-Liste.
+
+.KI Podcast Generator – Wireframe
+[[fig:wireframe]]
+image::masken.png[width=80%]
+Die Hauptmaske umfasst:
+
+* **Navigation**: Über, Startseite, Login
+* **Infobereich**: Einführungstext zum System
+* **Formular zur Podcast-Erstellung**
+- Eingabe von Dauer, Sprache, Sprecher 1 & Sprecher 2 (optional)
+- Rollenwahl für beide Sprecher (z. B. Moderator, Experte)
+- Texteingabefeld + PDF/Text-Upload
+- Emotionswahl (Neutral, Freudig, Komisch, Gechillt)
+- Button **„ Skript generieren“**
+* **Podcastliste**
+    - Bei angemeldeten Nutzern: Auflistung aller Podcasts
+    - Aktionen: **Play**, **Download**, **Delete**, **Teilen**, **Auf YouTube**, **Auf Spotify**
+
+=== Maskenablauf (Flowchart)
+Die folgende Abbildung zeigt den **Ablauf zwischen den Masken**:
+Hauptmaske, Login, Datei-Upload, Skript-Bearbeitung und Teilen-Dialog.
+
+.Maskenablauf – Flowchart
+[[fig:flowchart]]
+image::balsamiq_Podcast_KI_verlauf.png[width=80%]
+Der Ablauf lässt sich wie folgt beschreiben:
+* **Start**
+- Benutzer beginnt immer in der Hauptmaske *„Podcast-Erstellung & Liste“*.
+- Ohne Login läuft das System im Demo-Modus.
+
+* **Optionaler Login-Dialog**
+- Login erfolgt über E-Mail-Adresse und Magic-Link.
+- Nach erfolgreichem Login Rückkehr zur Hauptmaske.
+
+* **Datei-Upload**
+- Upload-Fenster öffnet sich beim Upload-Icon.
+- Nach Hochladen wird der extrahierte Text ins Formular übernommen.
+
+* **Skript-Generierung**
+- „Skript generieren“ erzeugt ein Roh-Skript.
+- Danach öffnet sich die Maske **„Skript bearbeiten“**.
+- Der Benutzer kann das Skript korrigieren und anschließend „Podcast generieren“.
+
+* **Podcastliste (gleiche Maske)**
+- Aktionen laufen ohne Seitenwechsel:
+**Play**, **Download**, **Delete**, **Upload zu YouTube**, **Upload zu Spotify**.
+
+* **Teilen-Dialog**
+- Beim Klick auf „Teilen“ öffnet sich ein Popup:
+*Anzeigen & Kopieren des Podcast-Links*, Option *öffentlich/privat schalten*, *Abbrechen*.
+
+NOTE:
+* Play, Download, Löschen und Generieren erfolgen **innerhalb derselben Maske**.
+* Login, Upload, Skriptbearbeitung und Teilen öffnen **separate Dialogfenster**.
+
+
+[[sec:api]]
+== API `KI_Podcast_Generator_WebAPI`
+
+NOTE:
+
+Die WebAPI stellt alle technischen Endpunkte bereit, über die das Frontend mit dem Backend kommuniziert.
+
+Das Backend basiert auf **Python *(*Flask*)* und verwendet **REST-HTTP-Requests** im JSON- oder multipart/form-data-Format.
+
+
+
+=== Hauptfunktionen der API
+
+
+
+Die API unterstützt folgende Funktionen:
+
+
+
+- Hochladen von Dateien (PDF/Text)
+
+- Generierung eines Podcast-Skripts und der Audiodatei
+
+- Abrufen, Abspielen und Löschen generierter Podcasts
+
+- Teilen eines Podcasts (öffentlich/privat)
+
+- Upload eines Podcasts auf externe Plattformen (YouTube/Spotify)
+
+- Optional: Registrierung/Authentifizierung per E-Mail (Magic Link)
+
+
+
+---
+
+
+
+=== Endpunkte im Überblick
+
+
+
+|===
+
+| HTTP-Methode | Endpoint | Beschreibung
+
+
+
+| `POST` | `/upload`
+
+| Lädt eine PDF- oder Textdatei hoch.
+
+Der Text wird extrahiert und als JSON zurückgegeben.
+
+Verknüpft mit **LF09 – Datei hochladen**
+
+
+
+| `POST` | `/generate_script`
+
+| Erstellt basierend auf dem Eingabetext ein ***Podcast-Skript***, das der Benutzer bearbeiten kann.
+
+Verknüpft mit **LF01 – Podcast generieren**
+
+
+
+| `POST` | `/generate_audio`
+
+| Wandelt das bearbeitete Skript in eine Audiodatei um.
+
+Nutzt Parameter wie Sprecher, Sprache, Emotion und Dauer.
+
+Verknüpft mit **LF01, LF03, LF06, LF10**
+
+
+
+| `GET` | `/podcasts`
+
+| Liefert alle Podcasts des angemeldeten Nutzers (ID, Titel, Dauer, Datum, Status).
+
+Verknüpft mit **LF01 – Podcastliste anzeigen**
+
+
+
+| `GET` | `/download/<id>`
+
+| Startet den Download der generierten Audiodatei.
+
+Verknüpft mit **LF04 – Podcast herunterladen**
+
+
+
+| `DELETE` | `/podcast/<id>`
+
+| Löscht einen Podcast inklusive Audiodatei.
+
+Verknüpft mit **LF11 – Podcast löschen**
+
+
+
+| `POST` | `/share/<id>`
+
+| Setzt den Podcaststatus auf ***public*** oder ***private***
+
+und erzeugt (oder entfernt) einen öffentlichen Link.
+
+Verknüpft mit **Teilen-Funktion des UI**
+
+
+
+| `GET` | `/public/<id>`
+
+| Öffentliche Ansicht eines geteilten Podcasts
+
+(kein Login erforderlich.)
+
+
+
+| `POST` | `/upload/youtube/<id>`
+
+| Lädt den Podcast direkt auf YouTube hoch.
+
+Erfordert ein aktives Login + API-Token.
+
+Verknüpft mit **YouTube-Upload aus dem UI**
+
+
+
+| `POST` | `/upload/spotify/<id>`
+
+| Lädt den Podcast auf Spotify/Anchor hoch.
+
+Verknüpft mit **Spotify-Upload im UI**
+
+
+
+| `POST` | `/register`
+
+| Startet Registrierung per E-Mail (Magic Link).
+
+Verknüpft mit **LF05 – Registrierung**
+
+|===
+
+
+
+---
+
+
+
+=== Schnittstellen & Datenformate
+
+
+
+- ***Protokoll:*** HTTP/HTTPS
+
+- ***Format:*** JSON bei Daten‐Requests
+
+- ***Multipart/Form-Data*** für Datei-Uploads
+
+- ***Authentifizierung:***
+
+- Magic-Link Login → Token
+
+- Token wird im `Authorization: Bearer <token>` Header mitgeschickt
+
+
+
+---
+
+
+
+=== Beispielhafte Requests & Responses
+
+
+
+==== 1. Beispiel: Podcast generieren (Audio)
+
+
+
+.Request
+
+{empty}[source]
+
+----
+
+POST /generate_audio
+
+Content-Type: application/json
+
+
+
+\{
+
+  "script_id": "scr_12839",
+
+  "voice_1": "Anna",
+
+  "voice_2": "Paul",
+
+  "emotion": "neutral",
+
+  "duration": 10
+
+}
+
+----
+
+
+
+.Response
+
+{empty}[source]
+
+----
+
+\{
+
+  "podcast_id": 42,
+
+  "audio_url": "/download/42",
+
+  "status": "generated"
+
+}
+
+----
+
+
+
+
+
+==== 2. Beispiel: Podcast-Skript generieren
+
+
+
+.Request
+
+{empty}[source]
+
+----
+
+POST /generate_script
+
+Content-Type: application/json
+
+
+
+\{
+
+  "topic": "Künstliche Intelligenz in der Medizin",
+
+  "language": "de"
+
+}
+
+----
+
+
+
+.Response
+
+{empty}[source]
+
+----
+
+\{
+
+  "script_id": "scr_12839",
+
+  "script_text": "In der heutigen Folge sprechen wir über KI in der Medizin...",
+
+  "status": "ok"
+
+}
+
+----
+
+
+
+==== 3. Beispiel: Podcast teilen (public/private)
+
+
+
+.Request
+
+{empty}[source]
+
+----
+
+POST /share/42
+
+Content-Type: application/json
+
+
+
+\{
+
+  "public": true
+
+}
+
+----
+
+
+
+.Response
+
+{empty}[source]
+
+----
+
+\{
+
+  "podcast_id": 42,
+
+  "shared": true,
+
+  "public_url": "https://example.com/podcast/public/42"
+
+}
+
+
+
+----
+
+

@@ -1,0 +1,65 @@
+[[sec:verteilung]]
+= Verteilung
+
+[[sec:buildartefakte]]
+== Artefakte
+
+Das System besteht im Wesentlichen aus drei Artefakt-Gruppen, die für den Betrieb notwendig sind:
+
+1.  **Application Source Code**:
+    *   Der Python-Quellcode (.py Dateien) inklusive der Services, Repositories und Flask-Routen.
+    *   Die Abhängigkeiten-Definition (requirements.txt), die alle notwendigen Bibliotheken (SQLAlchemy, Flask, Google Gemini SDK, etc.) auflistet.
+
+2.  **Database Initialization**:
+    *   Das Skript init_db.py, welches beim Start sicherstellt, dass die Tabellen existieren und initiale Stammdaten (Standard-Stimmen, Modelle) geladen sind.
+
+3.  **Configuration**:
+    *   Die .env Datei, welche sensitive Umgebungsvariablen wie API-Keys, Datenbank-Zugangsdaten und SSH-Konfigurationen beinhaltet.
+
+[[fig:verteilungsdiagramm]]
+.Verteilungsdiagramm
+[plantuml, target="verteilungsdiagramm", format="png"]
+----
+@startuml
+node "Client Device" as client {
+    agent "Web Browser" as browser
+}
+
+node "App Server" as appServer {
+    component "Podcast Generator App" as app {
+        [Repositories]
+        [Services]
+        [Flask API]
+    }
+    file "Environment Config (.env)" as env
+    folder "File System (PDFs/Audio)" as fs
+}
+
+node "Database Server" as dbServer {
+    database "MariaDB" as db
+}
+
+browser -- app : HTTPS
+app -- db : TCP/IP (MySQL Protocol)
+app ..> fs : Read/Write
+app ..> env : Read
+@enduml
+----
+
+[[sec:deployment]]
+== Deployment
+
+Die Anwendung folgt einer klassischen Client-Server-Architektur.
+
+*   **Client**: Der Endnutzer greift über einen Standard-Webbrowser auf die Anwendung zu. Es ist keine lokale Installation beim Client notwendig.
+*   **App Server**: Hier läuft die Python-Laufzeitumgebung. Die Anwendung wird als Prozess gestartet (z. B. via Gunicorn oder im Dev-Mode direkt). Sie hält die Verbindungen zur Datenbank und orchestriert die KI- und TTS-Aufrufe.
+*   **Database Server**: Eine dedizierte MariaDB-Instanz speichert alle strukturierten Daten persistent.
+*   **File System**: Unstrukturierte Daten wie hochgeladene PDFs oder generierte MP3-Dateien werden direkt im Dateisystem des App Servers abgelegt. Die Datenbank speichert lediglich die Pfade zu diesen Dateien.
+
+[[sec:datenverteilung]]
+== Daten-Verteilung
+
+Die Datenhaltung ist hybrid implementiert:
+
+*   **Strukturierte Daten** (Benutzer, Aufträge, Texte, Metadaten) liegen führend in der **MariaDB** (vgl. Abschnitt Datenschema in der Spezifikation).
+*   **Binärdaten** (Quelldateien, Audio-Files) liegen im lokalen **Dateisystem** des Servers im Ordner data/ (bzw. einem konfigurierten Pfad). Dies entlastet die Datenbank und vereinfacht das Streaming der Mediendateien an den Client.

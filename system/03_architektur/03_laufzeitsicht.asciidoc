@@ -1,0 +1,119 @@
+[[sec:laufzeitsicht]]
+= [[sec:laufzeitsicht]] Laufzeitsicht
+
+
+
+[[sec:generatePodcast]]
+== [[sec:generatePodcast]] Podcast generieren
+
+[plantuml]
+[[fig:generatePodcast]]
+.Sequenz zur Generierung eines Podcasts
+----
+-> Browser
+
+box KI_Podcast_Generator
+    participant WebUI
+    participant WebAPI
+    participant KI_Service
+    participant Datenbank
+end box
+
+Browser -> WebUI: Eingabe Thema / Text / PDF
+WebUI -> WebAPI: POST /generate_script
+WebAPI -> KI_Service: Skript generieren
+KI_Service --> WebAPI: Podcast-Skript
+WebAPI --> WebUI: Skript anzeigen
+
+Browser -> WebUI: Skript bestätigen & Parameter wählen
+WebUI -> WebAPI: POST /generate_audio
+WebAPI -> KI_Service: Audio generieren (TTS)
+KI_Service --> WebAPI: Audiodatei
+WebAPI -> Datenbank: Podcast speichern
+Datenbank --> WebAPI: OK
+WebAPI --> WebUI: Podcast in Liste anzeigen
+
+<-- Browser
+----
+
+
+
+In der Abbildung ist der Ablauf zur Generierung eines Podcasts dargestellt.
+Der Benutzer gibt über die Weboberfläche (WebUI) ein Thema, einen Text oder eine PDF-Datei ein.
+Diese Daten werden an die WebAPI übermittelt.
+
+Die WebAPI ruft anschließend einen KI-Service auf, um ein Podcast-Skript zu erzeugen.
+Das erzeugte Skript wird an die WebUI zurückgegeben und dort dem Benutzer zur Bearbeitung angezeigt.
+
+Nach Bestätigung durch den Benutzer werden die gewählten Parameter (Sprache, Sprecher, Emotion, Dauer)
+an die WebAPI gesendet. Die WebAPI veranlasst anschließend die Erzeugung der Audiodatei durch den KI-Service.
+
+Nach erfolgreicher Generierung wird der Podcast in der Datenbank gespeichert
+und in der Podcast-Liste der WebUI angezeigt.
+[[sec:sharePodcast]]
+== [[sec:sharePodcast]] Podcast teilen
+
+[plantuml]
+[[fig:sharePodcast]]
+.Sequenz zum Teilen eines Podcasts
+----
+-> Browser
+
+box KI_Podcast_Generator
+    participant WebUI
+    participant WebAPI
+    participant Datenbank
+end box
+
+Browser -> WebUI: Button "Teilen" klicken
+WebUI -> WebAPI: POST /share/{id}
+WebAPI -> Datenbank: Status auf public setzen
+Datenbank --> WebAPI: OK
+WebAPI --> WebUI: Öffentlicher Link
+WebUI --> Browser: Link anzeigen
+
+<-- Browser
+----
+
+Der Benutzer klickt in der Podcast-Liste auf den Button „Teilen“.
+Das Frontend sendet eine Anfrage an die WebAPI, um den Status des Podcasts auf öffentlich zu setzen.
+Das Backend erzeugt einen öffentlichen Link und speichert den Status in der Datenbank.
+Der Benutzer kann den Link kopieren und weitergeben.
+Wird der Podcast später wieder auf privat gesetzt, wird der öffentliche Zugriff deaktiviert
+
+[[sec:downloadPodcast]]
+== [[sec:downloadPodcast]] Podcast herunterladen
+
+[plantuml]
+[[fig:downloadPodcast]]
+.Sequenz zum Herunterladen eines Podcasts
+----
+-> Browser
+
+box KI_Podcast_Generator
+    participant WebUI
+    participant WebAPI
+    participant Datenbank
+end box
+
+Browser -> WebUI: Button "Download" klicken
+WebUI -> WebAPI: GET /download/{id}
+WebAPI -> Datenbank: Podcast-Daten abrufen
+Datenbank --> WebAPI: Audiodatei
+WebAPI --> WebUI: Datei übertragen
+WebUI --> Browser: Download startet
+
+<-- Browser
+----
+
+
+Herunterladen:
+Der Benutzer klickt auf „Download“.
+Das Frontend ruft über die WebAPI die Audiodatei ab.
+Das Backend liefert die Datei zurück und der Download startet im Browser.
+
+Löschen:
+Der Benutzer klickt auf „Löschen“.
+Das Frontend sendet eine DELETE-Anfrage an die WebAPI.
+Das Backend entfernt den Podcast aus der Datenbank sowie die zugehörige Audiodatei.
+Die Podcast-Liste wird anschließend aktualisiert.
